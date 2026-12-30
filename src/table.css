@@ -36,12 +36,21 @@
 .minis{gap:5px}.minisub{background:#0d262d;border:1px solid #63807c;border-radius:5px;font-weight:650;color:#f9edcf}
 .minisub.aimed{background:#ffe3a2;color:#203837;border-color:#f6b869}
 .helpers{padding-top:7px;border-top:1px solid #f6f5cb29}.helpers b{font-weight:650}
+.fieldMoves,.moveOptions,.examPlan{display:flex;align-items:center;gap:8px}
+.fieldMoves,.examPlan{justify-content:space-between;line-height:1.45;font-size:14px}
+.fieldMoves{padding:7px 10px;border-radius:8px;color:#fff7e3;background:#08282ce6;margin-top:8px}
+.fieldMoves b{color:#ffd085;font-size:13px;margin-right:6px}.fieldMoves.resolved{border-left:3px solid #a3d8ac}
+.moveOptions{flex-wrap:wrap;gap:5px;flex-shrink:0}
+.moveOptions button,.examSwap{border:1px solid #67958d;color:#fff9e5;background:#19474a;border-radius:6px;padding:7px 10px;font-size:13px;font-weight:650}
+.moveOptions .picked,.moveOptions button:hover{background:#ffe3a2;color:#203837;border-color:#f6b869}
+.examPlan{padding:0 0 10px 102px;color:#315e59;flex-wrap:wrap}.examSwap:hover{background:#246961}
 .tabletop{min-height:238px;align-items:stretch;margin-top:12px;gap:10px}
 .tabletop .card{min-width:0;flex:1 1 0;max-width:192px}
 .tabletop .card .object{width:clamp(60px,8.3vh,84px);aspect-ratio:1}
 .tabletop .benefits{line-height:1.45;min-height:32px}
 .tabletop .card.chain{box-shadow:0 0 0 3px #ffc355,0 0 14px #ffdc7066}
-.tabletop .cardfoot{font-size:13px;min-height:30px}.tabletop .cardbody h3{font-size:17px}
+.tabletop .cardfoot{font-size:13px;min-height:30px;flex-wrap:wrap;gap:3px;line-height:1.35}
+.tabletop .tooLate{display:inline-block;padding:1px 5px;border-radius:3px;color:#7f2917;background:#fff0b6;font-size:12px;font-weight:850}.tabletop .cardbody h3{font-size:17px}
 .emptyhand{margin:auto}.tabledesk .foot{margin-top:10px}.deskfeedback{font-size:14px;line-height:1.45}
 .testdesk{max-width:900px}.testdesk p{font-size:15px}.examrow{gap:14px;border-top:1px dashed #c0b690;padding:11px 0}.examrow>div{min-width:88px}.examfocus{flex:1;align-self:stretch}.examfocus strong{font-size:19px}
 .opportunities:has(>.path:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;margin-inline:auto}
@@ -51,12 +60,17 @@
  .tabledesk .foot{margin-top:8px}.tabledesk .gold.main{padding:9px 18px}
 }
 @media(max-width:960px){
+ .fieldMoves{align-items:flex-start;flex-direction:column;gap:5px}.moveOptions{max-width:100%}
  .linegrid{grid-template-columns:1fr 1fr}.illus .object{width:76px}.linedetail{padding:12px}.linedetail p{margin:5px 0}.illus span{font-size:11px}
  .tabletop{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;min-height:0}.tabletop .card{width:100%;max-width:100%}.tabledesk{padding:12px}
  .targets{flex-wrap:wrap;gap:7px}.targets .targettext{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0}
  .step,.splitbtn{flex:1;max-width:none;padding:6px}.helpers{font-size:13px}.deskrow{gap:6px}.deskrow button,.ftools button{padding:6px 9px}
 }
 @media(max-width:620px){
+ .fieldMoves{font-size:12px;padding:6px;margin-top:6px}.fieldMoves b{font-size:12px}
+ .moveOptions{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+ .moveOptions button,.examSwap{padding:5px 3px;min-height:32px;font-size:12px;line-height:1.3}
+ .examPlan{font-size:12px;padding:2px 0 7px;gap:4px}
  .pickline,.testdesk{padding:14px}.linegrid,.evolve .linegrid{gap:10px;margin:13px 0}.linedetail{padding:9px}.linedetail small{font-size:11px}.linedetail p{font-size:13px;line-height:1.5}.linedetail h2{font-size:19px}.linepick{font-size:13px;padding:8px}.illus{padding:5px 0}.illus .object{width:62px}.illus span{top:0;padding:1px 3px;font-size:10px}
  .forecast,.whisper{padding:9px;gap:6px}.forecast .face,.taskname .face{width:38px}.fperson b,.whisper b{font-size:14px}.fperson small{font-size:12px}.ftools{gap:4px}.ftools button,.deskrow button{padding:6px 8px;font-size:12px}.minis{gap:3px;flex-wrap:wrap}.minis button{padding:5px 7px}
  .taskname{gap:6px}.taskname h2{font-size:16px}.taskname small,.timechips span,.targets small{font-size:11px}.timechips{font-size:12px;min-width:66px}.timechips b{font-size:20px}.timechips span{max-width:94px}

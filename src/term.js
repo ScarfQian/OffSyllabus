@@ -4,14 +4,14 @@
 const termStarts=[
  ['助教出身','第一门课少用 1 格，带着助教手册。',2,'助教手册',{assistant:true}],
  ['和同门约好分工','独立起步时梁敏能来帮忙，轮值合并能多排 1 格。',1,'空白分工表',{liang:'yes',fixed:true}],
- ['带着博后课题回来','独立交接过课题，保留一份可供复做的说明。',0,'博士后交接说明',{independent:true}]
+ ['带着博后课题回来','独立交接过课题，保留一份可供复做的说明。',0,'博士后交接说明',{independent:true,postdocHandoff:true}]
 ];
 function beginTerm(i,seed){
  const [name,,style,item,flags]=termStarts[i];
  beginJourney(seed);
  const x=g.life;
  Object.assign(x,{position:'teach',style,major:8,specialty:'公共事业管理',paper:5,work:2,craft:2,five:1,man:2,study:10,uses:[2,2,2,2]});
- x.uses[style]=5;x.job=roleLabel(x);
+ x.specialtyPath={[style]:i===2?1:0};x.uses[style]=5;x.honed[style]=2;x.job=roleLabel(x);
  Object.assign(x.flags,flags,{degree:'博士',doctoral:true,termStart:true});
  x.items.push('站牌草图',item);
  x.story.push({id:'termStart',time:'九月 · 河岸学院',part:9,image:50,title:'章节直达 · 青椒篇',label:name,note:'你刚拿到办公室的钥匙。首聘三年，先跟导师组一起带两位学生。',changes:[item]});
@@ -162,7 +162,7 @@ station('termDirection',9,'第二年 · 九月',50,'那门课谁来接',x=>{
   answer('试开一门能走出教室的课','把学生的提问做成新课 · 课堂少做一步','termVisitor',
    f.classCase?'你把当年换过问法的那道题搬上黑板。前排问，为什么要替别人决定终点？':'你用粉笔画了两条路。后排有个同学举手，「老师，车几点来？」',{flag:{lead:0}}),
   answer('组一个小组，重做自己最得意的结果','试独立带组 · 项目少做一步','termVisitor',
-   f.independent?'博后时带走的交接说明终于派上了用场。新同事照着做，在第三步打了个大问号。':'学生说，从第一张表开始，就无法把你的结果重新做出来。你拉来另一把椅子。',{flag:{lead:1}}),
+   f.postdocHandoff?'你和接手的人交换了当年的交接表。两人都在第三步画了个大问号。':f.independent?'你把出站时的独立方法又演示了一次。这回换了台电脑，第三步就卡住了。':'学生说，从第一张表开始，就无法把你的结果重新做出来。你拉来另一把椅子。',{flag:{lead:1}}),
   answer('把教室借给附近的晚班居民','一起画末班车地图 · 共建少做一步','termVisitor',
    f.blankMap?'林禾寄来一卷空白底图。原来的访谈一份也没带过来。':'第一位来的人把椅子翻过来。「帮忙看看，上次是谁往这儿粘了块糖？」',{flag:{lead:2}})
  ],{speaker:'办公室门口',quote:f.termHome?'「周三留着，家里还等你回来吃饭。」':'「冷水壶谁的？如果没人认领，就拿它来浇花。」'});

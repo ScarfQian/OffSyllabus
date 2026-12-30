@@ -2,7 +2,7 @@
 // 百日篇保留逐日模型。进出章节都搬运实得经历，童年关系只影响练习和邀约，绝不直接给高考加分。
 function intoHundred(x){
  const known=typeof pastChoices==='function'?pastChoices():{};
- const mem=knows(x,'蝉鸣旧磁带')?0:knows(x,'小满桥手绘地图')?1:knows(x,'边角错题本')?2:knows(x,'给未来的信')?3:1;
+ const mem=knows(x,'蝉鸣旧磁带')?0:knows(x,'小满桥手绘地图')?1:knows(x,'给未来的信')?3:knows(x,'边角错题本')?2:1;
  const route=x.style;
  const config={name:g.name,seed:g.seed,mem,family:x.family,combo:x.combo,dorm:x.dorm,trait:[6,4,12,19][route],
   goal:x.goal||550,temper:x.temper,way:x.way||0,wish:x.origin%4,draws:1,method:route,known,journey:x};
@@ -31,12 +31,14 @@ function schoolInheritance(x){
 function fromHundred(){
  if(g.stage!=='end')return false;
  const x=g.life||newChild(g.origin,[g.home.house,g.home.style,g.home.account]);
- if(!g.life){x.guide=g.guide!==false;x.uses=[0,0,0,0];x.uses[matchOf[g.run.temper]]=1;}
+ if(!g.life){x.profile=ensureProfile(g);x.guide=g.guide!==false;x.uses=[0,0,0,0];x.uses[matchOf[g.run.temper]]=1;}
  x.style=g.method.id;x.combo=g.combo;x.dorm=g.dorm;x.temper=g.run.temper;
  x.score=g.tests.at(-1).total;x.major=g.ending.id;x.route='regular';
  x.home=Math.round(g.home.trust/10);x.cash=g.c;x.heart=clamp(Math.round((g.m+g.e)/20),10);
  x.man=g.friend[0];x.qi=g.friend[9];x.yao=g.friend[2];x.five=g.spare;
- x.uses[x.style]+=Math.min(5,1+g.method.results.length);
+ const training=carrySchool(x);
+ if(g.flags.futureDay)x.flags.futureDay=g.flags.futureDay;
+ if(g.flags.anotherLetter)x.flags.anotherLetter=true;
  x.study=clamp(Math.round((x.score-380)/23),12,2);x.work+=Number(sum(g.run.job)>=2);
  x.flags.tape=g.flags.cutText?'口述':g.flags.tape;x.flags.tapeClub=g.flags.tapeClub;x.flags.apology=g.flags.tape==='错过'&&g.bonds[0].miss>0&&g.bonds[0].miss===g.bonds[0].repaired;
  x.flags.gap=g.bonds[9].miss>g.bonds[9].repaired;
@@ -45,7 +47,7 @@ function fromHundred(){
  x.school=keepsake();x.schoolWords=g.ending.words;
  const keeps=[memories[g.mem][0],...g.ending.method.map(id=>cards[id].name),...g.run.bought.map(i=>goods[i][0])];
  for(const item of keeps)if(!knows(x,item))x.items.push(item);
- x.story.push({id:'hundred',part:4,image:17,time:'高三 · 六月',title:'整整一百天',label:lines5[x.style][0],note:'高考 '+x.score+' 分，'+(x.major<0?'这轮志愿落空。':'收到'+majors[x.major][0]+'的信。'),changes:keeps});
+ x.story.push({id:'hundred',part:4,image:17,time:'高三 · 六月',title:'整整一百天',label:lines5[x.style][0],note:'高考 '+x.score+' 分，'+(x.major<0?'这轮志愿落空。':'收到'+majors[x.major][0]+'的信。'),changes:training.concat(keeps)});
  g.life=x;g.stage='journey';x.echo=null;
  arrive(x,'recording');
  return true;
@@ -70,7 +72,7 @@ function collegeIds(combo){
 }
 function choosePath(x,i){
  x.combo=i;
- return {xp:combinations[i].map(v=>schoolSigns[v][2]),item:'走班课表 · '+combinations[i].map(v=>v[0]).join('')};
+ return {grow:[...new Set(combinations[i].map(v=>({物理:2,历史:1,地理:3,化学:0,生物:0,政治:1})[v]))],xp:combinations[i].map(v=>schoolSigns[v][2]),item:'走班课表 · '+combinations[i].map(v=>v[0]).join('')};
 }
 function moodGift(x){
  if(x.temper===1)return {k:2,gift:'再来一次'};
@@ -88,9 +90,10 @@ const homePic=x=>18+x.family[0];
 function chapterResult(x){
  const s=x.flags;
  const job=x.job||'河岸城';
- const stay=s.flip?'把五分钟交了出去':s.sharedEnd?'留下了半张纸':'按自己的步子走';
- const who=s.termChoice?termPeople(x):[];
+ const stay=s.apprentice?.lastChoice||({wait:'在门外多等五分钟',chair:'把过道的椅子往旁边挪一点',photo:'请家里人也来听'}[x.career?.lastLine])||(s.flip?'把五分钟交了出去':s.sharedEnd?'留下了半张纸':'按自己的步子走');
+ const who=s.termChoice?termPeople(x):jobAfter(x);
  if(x.career?.finalRole)who.push(...teamAfter(x));
+ who.push(...routeMessages(x));
  if(s.tableAtHome)who.push(tableAtHome[x.family[0]][3]);
  if(quietFriend(x))who.push('小满的消息停在「改天吧」。她照旧寄来了一张没有写字的明信片。');
  else if(s.release==='private')who.push('小满给你看过新做的节目单。你们没播的那几秒钟，她和妈妈自己留着。');
@@ -106,9 +109,21 @@ function chapterResult(x){
  if(s.relinked)who.push('小北发了个定位。说来都来了，顺手给车打个气。');
  return {job,stay,who};
 }
+// 去向由实际带教结果、交接方式和最后的选择共同决定。旧档用原来的职业结尾。
+function endTitle(x){
+ const s=x.flags,a=s.apprentice;
+ if(x.career?.finalRole)return badgeTitle(x);
+ if(s.termChoice)return termJobs[s.termChoice][1];
+ if(a?.ending){
+  if(a.track==='counter')return a.ready?'有人坐上小凳子':a.closed||a.passed||a.quick?'早班和晚班':'流动的三号窗';
+  if(a.track==='transit')return a.exam?'夜班调度室':'等下一班车的人';
+  return a.exam?'所有人都停过表':'小陈的红笔';
+ }
+ return s.flip?{tech:'晚五分钟的汽水',office:s.receipt?'对得上的两道齿':'陈皮糖纸',teach:'一页新的记录'}[x.position]:s.sharedEnd?'愿意一起晚一点':'下一班车';
+}
 function tripCopy(x){
  const result=chapterResult(x);
- return {游戏:'这题不考 · 五分钟的去向',名字:g.name,局号:x.origin,家庭:[familyLook(x)[0],familyMode(x)[0],familyPocket(x)[0]],性格:natures[x.temper][0],
+ return {游戏:'这题不考 · 五分钟的去向',名字:g.name,结局:endTitle(x),人物:profileCopy(x),印章:cardStamp(x)?.title,百日训练:x.schoolPractice,局号:x.origin,家庭:[familyLook(x)[0],familyMode(x)[0],familyPocket(x)[0]],性格:natures[x.temper][0],
   走过的路:x.story.map(d=>[d.time,d.title,d.label,d.note,d.changes]),高三:x.school||x.score,手艺:skillNames.map((n,i)=>[n,grown(x,i)]),曾经留下:x.items,花掉的时间:x.spent,
   ...(x.flags.termChoice?{青年教师:termResult(x)}:{}),去向:result.job,同行:result.who,最后的选择:result.stay,我的问题:x.words||'这题先空着'};
 }

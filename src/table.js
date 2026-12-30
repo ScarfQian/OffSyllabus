@@ -47,6 +47,52 @@ function sceneKind(q){
  return k;
 }
 function sprintWeek(){return g.week>=6&&(nextExam()-g.d<=9||g.home.worry>60||g.week>=11);}
+// 两种回应有不同的过程。每段开头的数字是牌型，后面是做这一步时玩家眼前的事。
+const storySteps={
+ tutor:['1翻错页 3合书试讲 2请她追问','2结伴去听 0记下卡点 1下课重算'],
+ print:['1核草稿 2逐人确认 0重排名单','2问过大家 5留出空行 1对原稿'],
+ proof:['1圈出错处 3上台讲 0改板书','2请她提问 3试着答 1回查原题'],
+ wrongink:['1看红笔 2请他解释 0补第二步','2借来试读 4安静等 1勘误'],
+ club:['1对登记簿 5画新封面 2问过本人','2分头问 1核对意愿 0排印'],
+ reread:['5倒过来画 1比答案 2一起去问','1翻草稿 0圈出卡点 2递本子'],
+ patient:['1找分歧 0重算 2两人联署','0写明页码 2联络编辑 1对来信'],
+ mock:['2换本子 1对批注 0重读条件','4先歇一下 2说好换回 0各做一题'],
+ s2:['0闭眼听 1对原稿 2递漏字表','2借音箱 3试播 1后排再听'],
+ s3:['2约好时间 0听解法 3当场试','1看课表 2问她意见 4留个晚上'],
+ s4:['1看旧名单 2轮流挑人 0重排顺序','2喊大家 5挑角度 0等快门'],
+ job1:['1对过页码 0装回原件 2当面归还','2分两摞 0清点 1对总数'],
+ job2:['1翻进货单 0算单价 5画价目表','2逐个去问 1核一遍 0记份数'],
+ buy2:['2听要求 5找机位 0等光线','2一起出发 4等末班车 5拍空车厢'],
+ buy3:['2问过大家 5起稿 0描线','1翻到封底 4留白 2把本子递过'],
+ sound:['1回放 0卡秒剪开 5重接片头','4静十二秒 2找人试听 0留底噪'],
+ oral:['2问本人 1核母带 0只留一份','2商量用法 0写下约定 1逐条回读'],
+ match:['2招呼替补 0看空位 3传球','2喊齐队员 5找角度 4等快门'],
+ margin:['0沿图走 2问司机 5补站名','5画空格 2请大家填 1看回音'],
+ nightbus:['2问交班点 0记换班时间 5画路线','0看站牌 2问过司机 1再对一遍']
+};
+function sequenceJob(n,i,seq,gap,first,sprint){
+ const job=!first&&storySteps[n.key]?.[Number(i>0)];
+ const labels=job?job.split(' ').map((s,j)=>{seq[j]=Number(s[0]);return s.slice(1);}):[];
+ const previous=g.method.results.findLast(r=>r.kind===0)?.seq;
+ if(gap!==-1){
+  const [,a,b]=hurdles[g.hurdles[gap]];
+  seq[0]=a;seq[1]=b;
+  labels[0]='找错因';labels[1]='再试一次';
+ }
+ if(!first){
+  // 同一错因仍可照旧练。收尾要顾到眼前的故事，不能一直靠同一对牌循环。
+  const repeats=previous&&seq.every((t,j)=>t===previous[j]);
+  if(repeats||seq[2]===seq[1]){
+   const end=[2,1,5,0,4,3].find(t=>!seq.includes(t)&&g.deck.some(id=>typeOf(id)===t));
+   if(end!=null){seq[2]=end;labels[2]=['写清楚','再核对','问对方','试着做','缓一缓','换种办法'][end];}
+  }
+  if(sprint){
+   const t=[1,2,0,4,5,3].find(t=>!seq.includes(t)&&g.deck.some(id=>typeOf(id)===t))??(seq[2]+1)%6;
+   seq.push(t);labels[3]=['誊清','核细节','交给伙伴','自己再试','歇口气','另留一版'][t];
+  }
+ }
+ return labels;
+}
 function respond(i){
  if(g.stage!=='cross')return;
  const act=meetingActions().find((x,j)=>(x[3]??j)===i);
@@ -60,17 +106,12 @@ function respond(i){
  const seq=first?[a,b,last]:[a,i===1?b:topic,last===topic&&i!==1?main[4]:last];
  if(seq[1]===seq[0])seq[1]=b;
  if(seq[2]===seq[1])seq[2]=(seq[2]+1)%6;
- // 模考以后，有错因时用同一科的两步来开头。越往后，收尾也要亲自完成。
  const gap=g.hurdles.findIndex(x=>x>=0);
- if(kind===0&&gap!==-1){
-  const [,x,y]=hurdles[g.hurdles[gap]];
-  seq[0]=x;seq[1]=y;seq[2]=topic===y?main[4]:topic;
- }
- if(kind===0&&g.week>=6&&sprintWeek())seq.push((n.id+i+g.week)%6);
+ const labels=kind===0?sequenceJob(n,i,seq,gap,first,sprintWeek()):[];
  // 有压力时会有一方需要多照顾一格，朋友有失约时也需要花时间修复。
  const heavy=!first&&g.week>=3;
  const goals=[3+Number(heavy&&(g.bonds[n.p].miss>g.bonds[n.p].repaired||i!==0||sprintWeek())),3+Number(heavy&&(g.home.worry>=45||i===0||sprintWeek()))];
- g.table={goals,kind,choice:i,seq,step:0,side:0,scores:[0,0],risk:0,bust:false,points:0,cost:Math.max(0,-(parseFx(reply[1]).c||0)),assist:'',note:'',limit:first?6:g.weather==='阵雨'?4:sprintWeek()?5:6};
+ g.table={goals,kind,choice:i,seq,labels,step:0,side:0,scores:[0,0],risk:0,bust:false,points:0,cost:Math.max(0,-(parseFx(reply[1]).c||0)),assist:'',note:'',limit:first?6:g.weather==='阵雨'?4:sprintWeek()?5:6};
  g.sel=gap;if(g.sel===-1)g.sel=minIx(g.k);
  g.stage='table';g.hand=shuffle(g.deck);g.spent=[];g.studied=[];g.t=4;g.refresh=1+Number(has(14))+Number(rising(5));g.todayCombo='';
  beginTurn();
@@ -95,9 +136,13 @@ function impact(id,plan){
  const partner=id===friendBase+invitation().p;
  if(o.kind===0)return {add:Math.min(o.seq.length-o.step,Number(hit||partner)+m.force)};
  if(o.kind===1)return {add:1+Number(hit||partner||t===2)+m.force};
- const delta=t===4?-Math.min(1,o.risk):t===3?2:1;
- const safe=t===4||g.method.id===2&&g.method.path===1&&m.ready;
- return {add:Number(t!==4)+Number(t===3||partner||m.wild||m.echo||m.ally)+m.force,lo:safe?Math.min(0,delta):delta,hi:safe?Math.min(0,delta):delta+1};
+ // 普通休息只省赶路时间，保留同伴带来的助力。冲刺最多前进三格。
+ if(t===4){
+  const back=-Math.min(1,o.risk);
+  return {add:Number(m.ally)+m.force,lo:back,hi:back};
+ }
+ const delta=m.rush?(g.method.path===1?1:3):t===3?2:1;
+ return {add:1+Number(t===3||partner||m.wild||m.echo||m.ally)+m.force,lo:delta,hi:delta+1};
 }
 function putOnTable(id,plan){
  const o=g.table,k=o.kind,v=impact(id,plan);
@@ -145,10 +190,17 @@ function settleTable(){
  const o=g.table,m=g.method,p=invitation().p,linked=g.flow.done,win=completeNow(),extra=o.kind===2&&!o.bust&&o.points>=6;
  const points=progressNow(),favors=o.kind===1&&o.scores[1]===o.goals[1];
  const r={week:g.week,day:g.d,partial:o.kind===1&&o.scores[0]===o.goals[0]&&!favors,key:invitation().key,kind:o.kind,points,win,linked,extra,bust:o.bust,help:o.assist,cards:g.spent.slice()};
+ if(o.kind===0)r.seq=o.seq.slice();
+ if(g.flow.variation)r.move=g.flow.variation;
+ if(g.flow.redeemed!=null)r.redeemed=g.sub[g.flow.redeemed];
  const topic=g.flow.mark??g.priorSubject??g.sel;
  const intro=win&&linked&&!m.results.some(x=>x.win&&x.linked)&&g.week<14;
  m.results.push(r);g.table=null;g.stage='cross';resolveStory(o.choice);
  const result=g.cases.at(-1),suffix=[];
+ if(r.move)suffix.push(r.move+'。');
+ if(r.redeemed)suffix.push('用上了上次留给'+r.redeemed+'的回放。');
+ if(g.flow.bookmark!=null)suffix.push('这次没有用上次留给'+g.sub[g.flow.bookmark]+'的回放。');
+ if(g.flow.team&&!linked)suffix.push('同伴牌没有打出，这次没算接棒。');
  if(win){
   const gain=apply({k:extra?2:1.2,r:extra?4:2,['p'+p]:extra?3:1},topic);
   suffix.push((extra?'赶上车，还多做了一段！':'做成了。')+g.sub[topic]+' '+gain+'。');
@@ -169,15 +221,23 @@ function settleTable(){
  log(challenges[o.kind],suffix.join(' ')||'提前收工。');
 }
 function prioritize(k){
- if(g.stage!=='exam'||k<0||k>5)return;
+ if(g.stage!=='exam'||!Number.isInteger(k)||k<0||k>5)return;
  const x=g.exam.picks,row=Math.floor(k/2);
  x[row]=x[row]===k?-1:k;
+}
+// 与既有「偏重」分开。既没练过专题也没有回忆时，按原规则冲刺。
+function chooseExamPlay(k){
+ if(g.stage!=='exam'||g.exam.i!==0||!Number.isInteger(k)||k<0||k>5)return false;
+ if(focusBudget()<2||g.exam.picks[Math.floor(k/2)]!==k||examCards(k)[3][5])return false;
+ const push=g.exam.push??=counts(6);
+ push[k]=1-push[k];
+ return true;
 }
 function examTactic(k){
  const chosen=g.exam.picks[Math.floor(k/2)],n=focusBudget();
  if(chosen===-1)return n>=2?1:0;
  if(k!==chosen)return n>=3?1:0;
- return n<2?1:examCards(k)[3][5]?2:3;
+ return n<2?1:examCards(k)[3][5]||g.exam.push?.[k]?2:3;
 }
 function handIn(){
  if(g.stage!=='exam'||g.exam.i!==0)return;

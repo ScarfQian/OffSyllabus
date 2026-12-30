@@ -19,13 +19,14 @@ function journeyScreen(){
  <div class="railTools">
  ${x.at!=='last'?oldChapterLink():''}
  ${first?actionButton('profile',0,esc(g.name)+' · '+familyLook(x)[0]+'　换开局','editHome'):''}
+ ${!first?b('roleDetails',esc(g.name)+' · 成长','railLink rollLink'):''}
  ${!first&&!last?actionButton('book',1,'<i>◷</i> '+x.five*5+' 分钟'+(z.part>=4&&!x.career?'　¥ '+x.cash:''),'timeCoin'):''}
  ${x.career?actionButton('book',4,ranks[postedRank(x)]+' · 团队','railLink jobRail'):''}
  ${b('music',music?'音乐开':'音乐关','railLink musicRail')}
  ${actionButton('book',0,'旧书包','railLink')}${b('menu','菜单','railLink')}
  </div></header>`;
- const renderers={intake:intakeView,roster:rosterView,hearing:hearingView,clinic:clinicView,folio:folioView,tape:tapeView,defend:defendView,field:fieldView,pause:scenePause,gate:gateScene,paper:paperScene,clock:clockScene,scene:talkScene,plan:plannerView,subjects:subjectsView,table:cardTableView,flip:flipView,write:questionView,end:ticketEnd};
- return hud+`<main class="routeBoard ${panel==='intake'||panel==='roster'||panel==='hearing'||panel==='clinic'||panel==='folio'||panel==='tape'||panel==='defend'||panel==='field'||panel==='plan'||panel==='table'||panel==='subjects'||last?'fullBoard':''}">
+ const renderers={shiftReview:learnerSheet,examSheet:examSheetView,stop:stopBoard,proof:replyDeskView,windows:windowView,intake:intakeView,roster:rosterView,hearing:hearingView,clinic:clinicView,folio:folioView,tape:tapeView,defend:defendView,field:fieldView,pause:scenePause,gate:gateScene,paper:paperScene,clock:clockScene,scene:talkScene,plan:plannerView,subjects:subjectsView,table:cardTableView,flip:flipView,write:questionView,end:ticketEnd};
+ return hud+`<main class="routeBoard ${panel==='shiftReview'||panel==='examSheet'||panel==='stop'||panel==='proof'||panel==='intake'||panel==='roster'||panel==='hearing'||panel==='clinic'||panel==='folio'||panel==='tape'||panel==='defend'||panel==='field'||panel==='plan'||panel==='table'||panel==='subjects'||last?'fullBoard':''}">
  ${renderers[panel](x,z)}</main>`;
 }
 function formerPage(x,z){
@@ -51,18 +52,41 @@ function talkScene(x,z){
 }
 function scenePause(x,z){
  const r=x.story.at(-1);
- const dest=x.returnTerm&&x.pause==='homecoming'?'回到原来的日记':x.pause==='hundred'?'高考百日':stations[x.pause].title;
- return `<section class="afterRide">${smallRow(z.time,r.label)}
- <p>${esc(r.note)}</p><div class="afterBottom"><div class="benefitRow">${chips(r.changes)}</div>${actionButton('next',0,'下一站 · '+dest+'　→','gold',false,true)}</div></section>`;
+ const to=routeVisit(x,x.pause);
+ const stop=detourOptions(x,to).length&&nextStorySeed(g.seed)/4294967296<interruptions[to];
+ const dest=x.returnTerm&&to==='homecoming'?'回到原来的日记':to==='hundred'?'高考百日':
+  stop?'路上遇见':to==='seatmate'?ageMeet[lineID(x)][0]:to==='oldSeat'?revisit[lineID(x)][0]:to==='lateSeat'?lateLine[lineID(x)][0]:stations[to].title;
+ return `<section class="afterRide">${smallRow(z.id==='lastLook'?'六月 · 查分那天':z.time,r.label)}
+ <p>${esc(r.note)}</p>${z.id==='lastLook'?checkedPaper(x):''}<div class="afterBottom"><div class="benefitRow">${chips(r.changes)}</div>${actionButton('next',0,'下一站 · '+dest+'　→','gold',false,true)}</div></section>`;
+}
+function examSheetView(x,z){
+ const {r,at,visit,discard,order}=z;
+ const sheet=r.order.map((i,j)=>{
+  const original=i===r.original,ruledOut=visit&&i===discard;
+  return actionButton('custom',i,`<em>${'ABC'[j]}</em><div>${labelRide(r.answers[i],original?'原卷 · 保留':ruledOut?'临时站练过 · 已排除':'改选这一项')}</div>`,
+    'answerBtn'+(original?' inkAnswer':ruledOut?' dim':''),ruledOut,true);
+ }).join('');
+ return `<section class="paperRide splitRide examScrap"><div class="copy">${smallRow('复查 '+(at+1)+' / '+order.length+'　·　'+r.name,z.title)}<p>${esc(r.question)}</p>
+ <div class="noteTop">${scaleRail(at+1,order.length)}<b>${r.fill?'填涂已核对':'填涂本来就齐'}</b></div>
+ <p><small>${visit?'临时站练过一次「'+stopCrews[x.flags.stopDuty][3]+'」，帮你排除一个干扰项。':'卷子上已经有一个答案。保留或改选后看下一科。'} 改错会失分。</small></p>
+ </div><div class="worksheet">${sheet}
+ <div class="planTail">${actionButton('undo',0,'回到上一科','pencil',!at)}${actionButton('custom',4,'剩下的按原卷交 →','quiet')}</div></div></section>`;
+}
+function checkedPaper(x){
+ const rows=x.quickRows?.filter(r=>r.selected)||[];
+ return `<details class="checkedPaper"><summary>看看复查的 ${rows.length} 道题</summary>${rows.map(r=>{
+  const kept=r.answer===r.original?'保留了原选项':'从「'+r.answers[r.original]+'」改成「'+r.answers[r.answer]+'」';
+  return `<p><b>${r.name}　${r.answer?'再读一遍':'✓'}　${r.gain>0?'+':''}${r.gain} 分</b>　${esc(r.question)}<br>${esc(kept)}。答案是「${esc(r.answers[0])}」。${esc(r.why)}</p>`;
+ }).join('')}</details>`;
 }
 function gateScene(x,z){
  const active=x.picks.length;
  return `<section class="paperRide gateRide">
  ${textBlock(x,z)}<div>${isCoached()?'<div class="coachDock"></div>':''}
  <div class="firstHand">${firstCards.map(([a,t,icon],i)=>actionButton('custom',i,
-  '<span>'+(active&&i===0?'已打出':idx(i))+'</span>'+art(icon)+labelRide(a,t),
-  'firstCard '+(i===0&&!active?'glow':active&&i===0?'down':''),
-  active?i===0:i!==0,true)).join('')}</div></div></section>`;
+  '<span>'+(x.picks.includes(i)?'已打出':idx(i))+'</span>'+art(icon)+labelRide(a,t),
+  'firstCard '+(i===0&&!active?'glow':x.picks.includes(i)?'down':''),
+  x.picks.includes(i),true)).join('')}</div></div></section>`;
 }
 function paperScene(x,z){
  return `<section class="paperRide splitRide">${textBlock(x,z)}${actionButton('custom',0,
@@ -87,7 +111,7 @@ function plannerView(x,z){
  const p=x.picks,{spent,issue,locks}=planInfo(x,z);
  return `<section class="paperRide largeRide ${z.compact?'longPlan':''}">${sideSheet(x,z)}<div class="worksheet">
  <div class="noteTop"><b>已选 ${spent} / ${z.limit} ${z.unit}</b>${scaleRail(spent,z.limit)}${actionButton('clear',0,'清空','pencil',!p.length)}</div>
- ${canClip(x,z)?actionButton('clip',0,'夹页　'+(x.extra?'取消预留「'+esc(x.ticket.gift)+'」':'用「'+esc(x.ticket.gift)+'」多排 1 格')+(x.extra&&spent===z.limit?' · 先撤一项':''),'paperClip'+(x.extra?' applied':''),x.extra&&spent===z.limit):''}
+ ${canClip(x,z)?actionButton('clip',0,'夹页　'+(x.extra?'取消预留「'+esc(x.ticket.gift)+'」':'用「'+esc(x.ticket.gift)+'」多排 1 格 · '+(lifeGift(x,2)?'执行免疲劳':'心气 −1'))+(x.extra&&spent===z.limit?' · 先撤一项':''),'paperClip'+(x.extra?' applied':''),x.extra&&spent===z.limit):''}
  <div class="planGrid ${z.compact?'compactPlan':''}">${z.items.map((it,i)=>{
   const ix=p.indexOf(i);
   return actionButton('mark',i,`<span>${ix<0?'＋':ix+1}</span><div>${labelRide(it.label,locks[i]||it.detail)}</div>${!z.compact&&it.cost>1?'<em>×'+it.cost+'</em>':''}`,
@@ -110,30 +134,43 @@ function subjectsView(x,z){
 }
 function cardTableView(x,z){
  const p=x.picks,left=turnsLeft(x,z,p),info=boardScore(x,z),tg=z.targets[x.target];
- const shifts=x.hand.map(({k,gift,once},i)=>{
+ const {offer,remake,guide}=boardPreview(x,z);
+ const standby=backupChoice(x);
+ const shifts=x.hand.map(({k,gift,once,title,signature,backup},i)=>{
   const used=p.findIndex(c=>c[0]===i);
   const next=boardScore(x,z,p.concat([[i,x.target]]));
   const n=next.lines.at(-1);
-  const move=used>=0?'✓'+(used+1):'+'+n.n+(n.added.includes('再补 +2')?' / +3':n.added.includes('上一件 +1')?' / +1':n.added.includes('其余各 +1')?' / 全':'');
-  return actionButton('deal',i,`<div class="moveHead"><small>${skillNames[k]} ${'✦'.repeat(grown(x,k))}</small><b>${move}</b></div>${art(suitIcon[k])}${labelRide(gift||suitWord[k],once?'夹页 · '+pocketHelp[k]:gift?'来自旧经历，额外 +1':suitHelp[k])}`,
-    'moveCard suit'+k+(used>=0?' used':'')+(once?' pocket':gift?' gift':'')+(k===x.style?' styleCard':''),used>=0||left<=0,true);
+  const other=next.progress.map((v,j)=>j!==x.target?v-info.progress[j]:0);
+  const extra=sum(other),free=!costOfCard(x,i,p.length);
+  const move=used>=0?'✓'+(used+1):(free?'免 ':'')+'+'+n.n+(extra?' / +'+extra:'');
+  const help=signature!=null?signatureRules[k][signature]:once?'夹页 · '+pocketHelp[k]:gift?'来自旧经历，额外 +1':suitHelp[k];
+  return actionButton('deal',i,`<div class="moveHead"><small>${skillNames[k]} ${'✦'.repeat(grown(x,k))}</small><b>${move}</b></div>${art(suitIcon[k])}${labelRide(title||gift||(backup?'副手 · ':'')+suitWord[k],help)}`,
+    'moveCard suit'+k+(used>=0?' used':'')+(signature!=null?' inked':once?' pocket':gift?' gift':'')+(k===x.style?' styleCard':''),!canDeal(x,z,i),true);
  });
- let helper=left?'正在做「'+tg.label+'」。牌角是这次能走的步数。':'时间用完了。可以收工，也可以撤回重排。';
+ let helper=left?'正在做「'+tg.label+'」。'+(p.length?'换目标后看牌角，连着做的加成会变。':'牌角是这次能走的步数。'):'时间用完了。可以收工，也可以撤回重排。';
  if(info.done[x.target]&&left)helper='这一件完成了。点上面另一个目标，再出一张。';
- if(!p.length&&z.tutorial)helper='先试「喘口气」，再对同一件事打「再核一遍」。格子填满就办成了。';
+ if(!p.length&&z.tutorial)helper='先点一件想做的事。牌角的 + 是步数，斜线后是帮其他目标的步数。';
+ if(!left&&x.hand.some((_,i)=>canDeal(x,z,i)))helper='还有标「免」的牌能打。点一个目标再用，不占次数。';
+ if(info.done.every(Boolean))helper='都办成了，可以收工。没用掉的五分钟会留在口袋里。';
  const recent=info.lines.at(-1);
+ const {kinds,chosen}=practiseOptions(x,info.used),lesson=playLesson(x,z,info);
+ const record=chosen==null?'':'练'+skillNames[chosen]+(lesson&&x.profile?.stats[chosen]<9?' · '+knackNames[chosen]:'');
  const result=info.combos.length?(turnCost(x,p)>z.turns?'时间已经用来加牌':x.five>=cap5?'连携 · 时间已经攒满':'连携 · 收工存 5 分钟'):'出牌配合可存 5 分钟';
  return echoStrip(x)+`<section class="paperRide boardRide">
  <div class="boardTop"><div>${smallRow(z.time,z.title)}<p>${esc(z.body)}</p></div>
  <div class="timeLeft"><b>还可出 ${left} 张</b>${scaleRail(left,z.turns+Number(x.extra))}
- ${actionButton('extra',0,x.extra?'退回 5 分钟':'用 5 分钟加一张','pencil',!x.five||turnCost(x,p)>z.turns)}</div></div>
+ ${actionButton('extra',0,timePinned(x,p)?'冲刺已定 · 撤牌后可改':x.extra?'退回 5 分钟':'用 5 分钟加一张','pencil',!x.five||turnCost(x,p)>z.turns||timePinned(x,p))}</div></div>
  <div class="taskRow">${z.targets.map((t,i)=>{
   const yes=info.done[i],v=info.progress[i];
   return actionButton('focus',i,`<div><b>${t.label}</b><em>${yes?'办成了':v+' / '+t.need}</em></div>${scaleRail(v,t.need)}<small>${t.hint}</small>`,'errand '+(x.target===i?'inFocus':'')+(yes?' done':''));
  }).join('')}</div>
- <div class="boardTip"><span>${x.guide?helper:'当前目标　'+tg.label}</span>${actionButton('undo',0,'↶ 撤一张','pencil',!p.length)}</div>
+ <div class="boardTip"><span>${x.guide?helper:'当前目标　'+tg.label}</span>${remake?actionButton('refile',0,'传承 · 换旧题 +1','pencil'):''}
+ ${standby?actionButton('backup',0,standby.backup?'第六张换'+skillNames[standby.k]+'副手':'第六张换回原牌','pencil'):''}
+ ${offer||x.transferStep?actionButton('shift',0,x.transferStep?'撤回借步':'创意 · 借第 '+(guide+1)+' 项的 1 步','pencil inkAction'):''}
+ ${actionButton('undo',0,'↶ 撤一张','pencil',!p.length)}</div>
  <div class="playMoves" style="--size:${shifts.length}">${shifts.join('')}</div>
  <div class="planTail"><span aria-live="polite">${recent?z.targets[recent.to].label+' +'+recent.n+' '+recent.added.join(' · ')+'　':''}<b>${result}</b></span>
+ ${kinds.length>1?actionButton('studySuit',0,record+'　换一门 ↻','pencil recordMove'):record?'<small class="recordMove">'+record+'</small>':''}
  ${actionButton('bank',0,'办成 '+info.done.filter(Boolean).length+' 件，收工　→','gold',!p.length)}</div>
  </section>`;
 }
@@ -153,7 +190,7 @@ function defendView(x,z){
  const count=z.lines.length-x.picks.length;
  return `<section class="paperRide largeRide">${sideSheet(x,z)}<div class="worksheet">
  <div class="noteTop"><b>还剩 ${count} / 2 句</b><small>点句子划掉 · 再点恢复</small></div>
- <div class="draftLines">${z.rows.map(i=>actionButton('custom',i,`<b>${x.picks.includes(i)?'↶':'－'}</b><span>${z.lines[i][0]}</span>`,'draftLine'+(x.picks.includes(i)?' crossed':''),false,true)).join('')}</div>
+ <div class="draftLines">${z.rows.map(i=>actionButton('custom',i,`<b>${x.picks.includes(i)?'↶':'－'}</b><span>${i===3&&lifeGift(x,0,8)?'<small>观察 · 范围太大　</small>':''}${z.lines[i][0]}</span>`,'draftLine'+(x.picks.includes(i)?' crossed':''),false,true)).join('')}</div>
  <div class="planTail"><span aria-live="polite">${esc(x.objection||('这次答辩的范围是「'+x.flags.scope+'」。'))}</span>
  ${actionButton('custom',5,count===2?'念给评委听　→':count>2?'再删 '+(count-2)+' 句':'再恢复 '+(2-count)+' 句','gold',count!==2)}</div>
  </div></section>`;
@@ -166,12 +203,12 @@ function fieldView(x,z){
   <strong>${label}</strong><p>${open?note:'点开查看现场记录'}</p>`,
    'sourceNote '+(open?'opened ':'')+(mark>=0?'marked':''),!open&&!left,true);
  }).join('');
- const help=!seen.length?'先挑两个地点。打开的前两份会自动圈上。':seen.length===1?'再找一份能跟它对照的记录。':pair.length<2?'还要再圈一份记录。':left?seen.length===2?'再查一处可换证据，但会错过内推。':'点开新记录，再点一次就能换入。':seen.length>2?'点未圈的记录可换入，再点已圈的可撤下。':'交稿后仍有机会返工。';
+ const help=!seen.length?'先挑两个地点。打开的前两份会自动圈上。':seen.length===1?'再找一份能跟它对照的记录。':pair.length<2?'还要再圈一份记录。':left?seen.length===2?(z.due===3?'高远替你换班，再查一处还能赶上内推。':'再查一处可换证据，但会错过内推。'):'点开新记录，再点一次就能换入。':seen.length>2?'点未圈的记录可换入，再点已圈的可撤下。':'交稿后仍有机会返工。';
  return `<section class="paperRide largeRide caseSheet">${sideSheet(x,z)}<div class="worksheet">
- <div class="noteTop"><b>可再查 ${left} 处</b>${scaleRail(left,z.budget)}<small>${z.tool?z.tool+' · 多 '+z.bonus+' 处':'两处内交稿有内推'}</small></div>
+ <div class="noteTop"><b>可再查 ${left} 处</b>${scaleRail(left,z.budget)}<small>${z.tool?z.tool+' · 多 '+z.bonus+' 处':z.due===3?'换班 · 三处内交稿有内推':'两处内交稿有内推'}</small></div>
  <p class="detectRule">哪两份记录合在一起，能解释「${esc(z.title)}」？</p>
  <div class="noteGrid">${notes}</div>
- <div class="footCase"><b>${seen.length<=2?'赶得上内推 · 履历 +1':'留下做现场 · 实作 +1'}</b>
+ <div class="footCase"><b>${seen.length<=z.due?'赶得上内推 · 履历 +1':'留下做现场 · 实作 +1'}</b>
  ${left||x.extra||z.budget===4?'':actionButton('custom',4,x.five?'用 5 分钟再查一处':'手里没有 5 分钟','pencil',!x.five)}</div>
  <div class="planTail"><span aria-live="polite">${help}</span>${actionButton('custom',5,'交出这两份　→','gold',pair.length!==2,true)}</div>
  </div></section>`;
@@ -179,7 +216,7 @@ function fieldView(x,z){
 function flipView(x,z){
  const k=z.skill;
  return echoStrip(x)+`<section class="paperRide flipRide">${textBlock(x,z)}
- <div class="flipStage">${actionButton('flip',0,`<small>${skillNames[k]}　·　从小用到大</small>${art(x.flipped?15:suitIcon[k])}<strong>${x.flipped?z.back:z.front}</strong><em>↻　${x.flipped?'翻回正面':'翻开背面'}</em>`,'turnCard '+(x.flipped?'back':'onFace'))}
+ <div class="flipStage">${actionButton('flip',0,`<small>${skillNames[k]}　·　${cardStamp(x)?.title||'练熟的办法'}</small>${art(x.flipped?15:suitIcon[k])}<strong>${x.flipped?z.back:z.front}</strong><em>↻　${x.flipped?'翻回正面':'翻开背面'}</em>`,'turnCard '+(x.flipped?'back':'onFace'))}
  <small>${esc(x.flipped?z.cost:'翻一翻最熟的牌，看看还能怎样做。')}</small></div>${choicesView(x,z)}</section>`;
 }
 function questionView(x,z){
@@ -191,11 +228,15 @@ function questionView(x,z){
 }
 function ticketEnd(x,z){
  const r=chapterResult(x),s=x.flags;
- const title=x.career?.finalRole?badgeTitle(x):s.termChoice?termJobs[s.termChoice][1]:s.flip?{tech:'晚五分钟的汽水',office:s.receipt?'对得上的两道齿':'陈皮糖纸',teach:'一页新的记录'}[x.position]:s.sharedEnd?'愿意一起晚一点':'下一班车';
- return `<section class="paperRide lastTicket"><div class="ticketPhoto"><div>${illustrated(x.career?.finalRole?59:s.termChoice?53:41)}</div><strong>${esc(g.name)}　/　${esc(title)}</strong></div>
+ const title=endTitle(x),a=s.apprentice;
+ const photo=x.career?.finalRole?59:s.termChoice?53:a?.track==='counter'?48:a?.track==='motor'?49:41;
+ return `<section class="paperRide lastTicket"><div class="ticketLeft">
+ <div class="ticketPhoto"><div>${illustrated(photo)}</div><strong>${esc(g.name)}　/　${esc(title)}</strong></div>
+ ${ticketOrigins(x)}
+ ${b('tickets',slot<0?'翻车票夹 · 试演不收票':'翻车票夹　'+collectedTickets().size+' / '+ticketKeys.length,'quiet shelfLink')}</div>
  <div class="ticketLetter">${smallRow('末班车 · '+x.story.length+' 段记忆',title)}
  <h3>我的去向　·　${esc(r.job)}</h3><p>${esc(z.body)}</p>
- <h3>同行的人</h3><p>${r.who.map(esc).join(' ')}</p>
+ <h3>同行的人</h3>${afterLetters(x,r)}
  <h3>我的问题</h3><p class="lastWords">${x.words?'「'+esc(x.words)+'」':'这一行还空着。今晚决定早点睡。'}</p>
  <small>${x.spent.length?'日记里有 '+x.spent.length+' 个「五分钟」。最后一次留给了「'+esc(x.spent.at(-1))+'」。':'没有人来收这张卷子。'}</small>
  ${x.previous?'<details class="prevNote"><summary>两本日记 · 上一次去了'+esc(x.previous.job||'河岸城')+'</summary>'+x.story.filter(r=>x.previous.paths[r.id]&&x.previous.paths[r.id]!==r.label).map(r=>'<p><b>'+esc(r.title)+'</b>　'+esc(x.previous.paths[r.id])+' → '+esc(r.label)+'</p>').join('')+'</details>':''}
@@ -205,7 +246,7 @@ function ticketEnd(x,z){
 function travelGuide(){
  const game=mode==='play'&&g.stage==='journey';
  return popup('第一张车票',`<div class="travelGuide">
- <h3>初次来河岸城</h3><p>选「从一年级开始」。先点「看路牌」，再出一张。两张牌配合好，就能省五分钟。开局可以点顶栏的家庭，换名字、性格和家里。决定会自动保存在当前浏览器。</p>
+ <h3>初次来河岸城</h3><p>选「从一年级开始」。填入姓名，看看谁和你坐同一班车。天赋和家庭可以分开再抽。校门口任选两张不同的牌，就能省五分钟。之后可在菜单「人物成长」改名、查看天赋。决定会自动保存在当前浏览器。</p>
  ${facultyRoad()}
  <h3>事情挤在同一天</h3><p>点一个目标，再点手牌。牌角的数字是这次能推进的步数。填满就办成，剩下的事来不及也能继续。收工前可撤回，点「用 5 分钟」能再打一张。连携后收工可存一次，最多存三次，加牌时不能再存。</p>
  <h3>长大以后</h3><p>旧书包里有你留下的东西、每一站的后果和牌的用法。有时可以翻到牌的背面，再决定要怎么做。高三可以只过几个关键日子，也能从首页「直达高三百日」进入更细的日历。学校、岗位和成绩是游戏设定。</p>
@@ -223,9 +264,10 @@ function journeyBook(which=0){
   if(!x.story.length)s+='<p>今天的决定会写在这里。第一天，先在黄线里面站好。</p>';
   else s+='<div class="storyLog">'+x.story.slice().reverse().map((r,i)=>'<details '+(i<2?'open':'')+'><summary>'+esc(r.time+' · '+r.title)+'</summary><b>'+esc(r.label)+'</b><p>'+esc(r.note)+'</p><small>'+r.changes.map(esc).join('　')+'</small></details>').join('')+'</div>';
  }else if(which===1){
-  s+='<h3>'+header+'</h3><p>拿手的打法每次必有一张。每种牌在第 2、5 点熟练时升级。拿手牌到二级后，每场第一次出它多 1 步。其他牌到三级后，换花色时多 1 步。亮金边的旧物牌多 1 步。</p>';
-  s+=suitWord.map((name,k)=>`<div class="methodNote">${art(suitIcon[k])}<div><b>${esc(name)} · ${grown(x,k)} 级　${x.uses[k]} 点${x.style===k?' · 拿手':''}</b><p>${suitHelp[k]}。</p></div></div>`).join('');
-  if(x.ticket)s+='<p>夹页里有「'+esc(x.ticket.gift)+'」。'+pocketHelp[x.ticket.k]+'。只生效一次，收工才会消耗。也能在标出夹页的日程里多排一格。</p>';
+  s+='<h3>'+header+'</h3><p>每桌可以记下一门用过的配合。打成两种以上，在收工旁点「换一门」选想练的，默认先记主修。入门时打过的牌各练 1 点，2 点升二级。之后要靠记下配合或做故事任务，5 点且记下两次配合升三级。二级拿手牌首次多走 1 步，其他二级牌能在开局换到第六张当副手。拿手牌和副手牌到三级后，每桌先打出精通配合的那张 +1。旧物牌额外 +1。</p>';
+  s+=b('inkTry','自由练牌 · 试试两种进阶','quiet');
+  s+=suitWord.map((name,k)=>`<div class="methodNote">${art(suitIcon[k])}<div><b>${esc(name)} · ${grown(x,k)} 级　${x.uses[k]} 点${x.honed?' · 配合 '+x.honed[k]+'/2':''}${x.style===k?' · 拿手':''}</b><p>${suitHelp[k]}。${x.style===k||grown(x,k)>=2?'精通须'+masteryHint[k]+'。':''}</p>${x.specialtyPath?.[k]!=null?'<small>'+imprintName(k,x.specialtyPath[k])+' · '+signatureRules[k][x.specialtyPath[k]]+'</small>':''}</div></div>`).join('');
+  if(x.ticket)s+='<p>夹页里有「'+esc(x.ticket.gift)+'」。'+pocketHelp[x.ticket.k]+'。只生效一次，收工才会消耗。也能在标出夹页的日程里多排一格，执行未满 5 会消耗 1 点心气。</p>';
   s+='<p>还存着 '+x.five*5+' 分钟。'+(x.spent.length?'日记里的五分钟有「'+esc(x.spent.join('」「'))+'」。':'先留着，之后可多出一张牌。')+'</p>';
  }else if(which===2){
   s+='<h3>'+familyLook(x)[0]+' · '+familyMode(x)[0]+'</h3><p>'+familyLook(x)[1]+' '+familyMode(x)[1]+'</p><small>'+familyPocket(x)[0]+' · 家人信任 '+x.home+' / 10，达到 7 时多一张手牌。</small>';
@@ -241,23 +283,12 @@ function journeyBook(which=0){
  }
  popup('旧书包',s);
 }
-function identityPanel(){
- const x=g.life;
- popup('站在黄线里的人',`<div class="familyNow"><div>${view(homePic(x))}</div><h3>${familyLook(x)[0]} · ${familyMode(x)[0]}</h3>
- <p>${familyLook(x)[1]}</p><small>${familyMode(x)[1]}　${familyPocket(x)[0]}</small></div>
- <div class="identity"><label>叫什么<input id="childName" value="${esc(g.name)}" maxlength="8"></label><label>性格<select id="nature">${natures.map(([n],i)=>'<option value="'+i+'" '+(x.temper===i?'selected':'')+'>'+n+' · '+lines5[matchOf[i]][0]+'</option>').join('')}</select></label></div>
- <div class="foot">${actionButton('refresh',0,'换一个家庭','quiet')}${actionButton('accept',0,'就从这里开始','gold')}</div>`,'compact');
-}
+function identityPanel(){return registerChild(slot,true);}
 function rideAction(a,i){
  if(!g||mode!=='play'||g.stage!=='journey')return;
  if(a==='book')return journeyBook(i);
  if(a==='profile')return identityPanel();
  if(a==='copy')return download(tripCopy(g.life),'这题不考-我的一生.json');
- if(a==='accept'||a==='refresh'){
-  resetChild($('childName').value,+$('nature').value,a==='refresh');save();render();
-  if(a==='refresh')return identityPanel();
-  modal.close();return;
- }
  if(!travel(a,i))return;
  save();render();
 }

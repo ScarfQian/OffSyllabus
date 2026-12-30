@@ -14,20 +14,20 @@ function rosterView(x,z){
    <small>${where?'换岗 · ':bonus?'轮值 · ':''}${marker}</small>`;
    return crewControl(j*3+i,html,'memberPick'+(curr?' assigned':'')+(where?' borrowed':''),false,t.title+'，'+m.name+'，'+marker+'，准备 '+(m.skill[j]+Number(bonus))+' 格'+(curr?'，已选':''));
   }).join('');
-  const bonus=x.five?crewControl(15+j,t.coach?'✓ 退回陪练':'陪练 +1','pairUp'+(t.coach?' coaching':''),false,(t.coach?'撤销':'安排')+t.title+'的五分钟陪练'):'';
+  const bonus=x.five||x.flags.lineWork===3?crewControl(15+j,t.coach?'✓ 退回陪练':x.flags.lineWork===3?'轮班 +1':'陪练 +1','pairUp'+(t.coach?' coaching':''),false,(t.coach?'撤销':'安排')+t.title+'的五分钟陪练'):'';
   const cost=`<div class="grantControl">
    ${crewControl(12+j,'−','lessGrant',!t.grant,'减少一份'+t.title+'经费')}<b>${t.grant} 份</b>${crewControl(9+j,'＋','moreGrant',!d.left||t.grant>=3,'增加一份'+t.title+'经费')}
   </div>`;
   return `<div class="dutyLine${t.ready?' dutyReady':''}">
-   <div class="jobTitle"><small>${idx(j)}　目标 ${t.need} 格</small><strong>${t.title}</strong>${t.prepaid?'<small>已预付 1 格</small>':''}</div>
+   <div class="jobTitle"><small>${idx(j)}　目标 ${t.need} 格</small><strong>${t.title}</strong>${t.prepaid?'<small>已预付 1 格</small>':''}${t.prop?'<small>创意 · 教具 +1</small>':''}</div>
    <div class="DutyNames">${options}</div><div class="dutyCost">${cost}${bonus}</div>
    <div class="dutyWork">${scaleRail(Math.min(t.need,t.work),t.need)}<b>${!t.who?'等人来':t.ready?'✓ 就绪'+(t.work>t.need&&t.grant+Number(t.coach)?' · 可省 '+Math.min(t.grant+Number(t.coach),t.work-t.need)+' 格':''):'差 '+(t.need-t.work)+' 格'}</b></div>
   </div>`;
  }).join('');
- const lead=groupMembers[a.convener].name+'轮值，多 1 格。';
+ const lead=groupMembers[a.convener].name+'轮值，多 1 格。'+(d.staffed&&lifeGift(x,0,8)?'观察 · 留意「'+groupTasks[d.risk]+'」。':'');
  const issue=!d.staffed?'三行都要选人。点已经在别处的人能换岗。':d.count<3?'有 '+(3-d.count)+' 项没准备好，可以先出发。':'三个岗位都准备好了。';
  const learning=d.jobs.filter(t=>t.wish).length;
- const book=d.coaching>=0?'预留五分钟陪练「'+groupTasks[d.coaching]+'」，确认后扣除。':x.five?'五分钟可陪练一项。':'没有额外的五分钟。';
+ const book=x.flags.lineWork===3?(d.coaching>=0?'高远帮你换班，这次陪练不花五分钟。':'有高远的轮换单，可免费陪练一项。'):d.coaching>=0?'预留五分钟陪练「'+groupTasks[d.coaching]+'」，确认后扣除。':x.five?'五分钟可陪练一项。':'没有额外的五分钟。';
  return `<section class="paperRide crewSheet">
  <div class="teamTop">
  <div class="teamPicture">${view(57)}</div>
@@ -42,7 +42,7 @@ function rosterView(x,z){
 function intakeView(x,z){
  const a=x.career,d=z.inbox;
  const letters=d.rows.map(({id,peer,way},j)=>{
-  const student=invitations[id],partner=groupMembers[id].name;
+  const student=projectInvites(a)[id],partner=groupMembers[id].name;
   const options=[
    [a.role==='lead'?'我来带一学期':'和任青共同指导','每周三见 · 留下带教记录'],
    ['请'+partner+'来示范',peer?'带一次'+student.topic+' · 不占周三':partner+'还没学会带新人'],
@@ -63,15 +63,15 @@ function postedRank(x){
 }
 function hearingView(x,z){
  const a=x.career,f=z.file;
- const works=caseNames.map((label,j)=>{
-  const reason=f.open[j]?'符合方向，有原始记录':!a.done[j]?'本期没有做完':'不属于这次方向';
+ const works=claimLabels(a).map((label,j)=>{
+  const reason=!a.done[j]?'本期没有做完':!isCoached()?'原件已归档':f.open[j]?'符合方向，有原始记录':'不属于这次方向';
   return crewControl(j,`<em>${f.task===j?'✓ ':''}${reason}</em><span>${labelRide(label,caseNotes[j])}</span>`,'mentorWay casePiece'+(f.task===j?' choseWay':''));
  }).join('');
  const names=groupMembers.map((m,i)=>{
   const job=a.crew.indexOf(i);
-  return crewControl(i+3,`<em>${f.id===i?'✓ ':''}${m.post}</em><span>${labelRide(m.name,groupTasks[job]+(job===a.rescue?' · 由你补位':' · '+caseNotes[job]))}</span>`,'mentorWay casePiece'+(f.id===i?' choseWay':''));
+  return crewControl(i+3,`<em>${f.id===i?'✓ ':''}${m.post}</em><span>${labelRide(m.name,isCoached()?groupTasks[job]+(job===a.rescue?' · 由你补位':' · '+caseNotes[job]):['记下现场没料到的事','别人换了条件再做一遍','听完一堂课，背面留了便签'][job]+(job===a.rescue?' · 你收尾':''))}</span>`,'mentorWay casePiece'+(f.id===i?' choseWay':''));
  }).join('');
- const issue=!f.complete?'两栏各选一项，再点可撤下。':f.pass?'代表作、分工和带教经历能对上。':'还缺'+f.needs.join('和')+'。按此提交会延后一轮。';
+ const issue=!f.complete?'两栏各选一项，再点可撤下。':!isCoached()?'可翻「团队」核对当年分工。材料不齐会延后一轮。':f.pass?'代表作、分工和带教经历能对上。':'还缺'+f.needs.join('和')+'。按此提交会延后一轮。';
  return `<section class="paperRide crewSheet hearingSheet">
  <div class="teamTop"><div class="teamPicture">${view(56)}</div><div>${smallRow(z.time+' · 申报'+nextRank(a),z.title)}<p>${z.body}</p></div></div>
  <div class="witnessRow"><strong>${ranks[a.rank]}　→　${nextRank(a)}</strong><span>${z.note}　${a.absence}</span></div>
@@ -89,10 +89,10 @@ function crewBook(x){
  const roster=groupMembers.map((m,i)=>{
   const job=a.crew?.indexOf(i)??-1;
   const jobNote=job<0?'等你分工':groupTasks[job]+' · '+a.funds[job]+' 份'+(a.coach===job?' · 陪练':'')+(a.done[job]?(a.rescue===job?' · 老师补位':' · 完成'):' · 未完成');
-  return `<div class="staffLine"><b>${m.name}　${m.post}${a.convener===i?'　· 轮值':''}</b><p>「${m.request}」</p><span>${jobNote}${(a.mentors?.[i]||a.joint&&i===1)?'　· 能带新人':''}</span></div>`;
+  return `<div class="staffLine"><b>${m.name}　${m.post}${a.convener===i?'　· 轮值':''}</b><p>「${a.project&&i===1?'我想跟着社区居民跑现场。':m.request}」</p><span>${jobNote}${(a.mentors?.[i]||a.joint&&i===1)?'　· 能带新人':''}</span></div>`;
  }).join('');
- const mail=a.mail?'<h3>项目招新 · 两封回信</h3>'+a.mail.map(r=>'<p>'+invitations[r.id].name+' · '+mailDecision(a,r)+'。'+invitations[r.id].after[r.way]+'</p>').join(''):'';
- return summary+reason+`<h3>小满桥项目　·　${a.ceiling??a.budget} 份额度</h3><p>${a.scope?esc(a.scope)+'。':''}${a.reserve!=null?'剩 '+a.reserve+' 份。':'学院经费不从个人零钱支出。'}${a.storm?'雨夜 · '+a.storm+'。':''}${a.absence?'现场交接 · '+a.absence+'。':''}</p>${roster}${mail}`;
+ const mail=a.mail?'<h3>项目招新 · 两封回信</h3>'+a.mail.map(r=>'<p>'+projectInvites(a)[r.id].name+' · '+mailDecision(a,r)+'。'+projectInvites(a)[r.id].after[r.way]+'</p>').join(''):'';
+ return summary+reason+`<h3>小满桥项目 · ${projectOf(a).name}　·　${a.ceiling??a.budget} 份额度</h3><p>${a.scope?esc(a.scope)+'。':''}${a.reserve!=null?'剩 '+a.reserve+' 份。':'学院经费不从个人零钱支出。'}${a.storm?'雨夜 · '+a.storm+'。':''}${a.absence?'现场交接 · '+a.absence+'。':''}</p>${roster}${mail}`;
 }
 // 所有提示只读当前方案，资格和缺项与实际结算来自同一套函数。
 function crewCue(x,z){
@@ -108,7 +108,7 @@ function crewCue(x,z){
  if(short){
   if(d.left&&short.grant<3)return pick('点加号给「'+short.title+'」拨经费。留一份，突发事件时还能用。',short.j+9);
   if(waste)return pick('「'+waste.title+'」多出一格，先收回，再挪给需要的人。',waste.j+(waste.grant?12:15));
-  if(x.five&&d.coaching<0)return pick('可陪练一次，发出分工才花五分钟。也可以调换人选。',short.j+15);
+  if((x.five||x.flags.lineWork===3)&&d.coaching<0)return pick(x.flags.lineWork===3?'有轮换单，可免费陪练一次。':'可陪练一次，发出分工才花五分钟。也可以调换人选。',short.j+15);
   return pick('有工作还没备好。可以换岗，也可以先出发，途中再补。',18);
  }
  if(waste)return pick('都够了。「'+waste.title+'」多出一格，可先收回。',waste.j+(waste.grant?12:15));
@@ -118,8 +118,8 @@ function careerHint(x,z){
  const p=x.picks,a=x.career;
  if(z.kind==='roster')return crewCue(x,z);
  if(z.id==='rankDoor')return noteFor('评副教授','两条路都能晋升。点选一个方向，再准备相应的代表作。','ride-pick');
- if(z.id==='rankPlan'||z.id==='oneMoreYear'){
-  const early=z.id==='rankPlan',must=early?[0,a.track?2:1]:['本方向有记录的代表作','相应的分工页','带新人的实例'].flatMap((s,i)=>a.reviewNeeds.includes(s)?[i]:[]);
+ if(z.id==='rankPlan'||z.id==='oneMoreYear'||z.id==='rankAgain'){
+  const early=z.id==='rankPlan',must=early?[0,a.track?2:1]:z.id==='rankAgain'?rankFixes.flatMap(([n],i)=>firstDefects(a).includes(n)?[i]:[]):['本方向有记录的代表作','相应的分工页','带新人的实例',null,creditGap].flatMap((s,i)=>a.reviewNeeds.includes(s)?[i]:[]);
   const {locks}=planInfo(x,z),i=must.find(i=>!p.includes(i));
   if(i==null)return noteFor('准备齐了','余下的时间可以自由安排，提交后查看评审。','ride-submit');
   const spare=p.find(j=>!must.includes(j));
@@ -134,7 +134,7 @@ function careerHint(x,z){
   if(d.mine>1)return prompt('周三只能带一人。可以请伙伴示范或推荐公开活动。',d.rows[1].peer?4:5);
   if(missing<0)return prompt('现在可以寄信。两封回信都会留在「团队」里。',6);
   const row=d.rows[missing];
-  return prompt('为'+invitations[row.id].name+'选一份回复。再点一次可以撤回。',3*missing+(!d.mine?0:row.peer?1:2));
+  return prompt('为'+projectInvites(a)[row.id].name+'选一份回复。再点一次可以撤回。',3*missing+(!d.mine?0:row.peer?1:2));
  }
  if(z.kind==='hearing'){
   const f=z.file,primary=rankAim(x),active=f.open[primary]?primary:f.open.findIndex(Boolean);

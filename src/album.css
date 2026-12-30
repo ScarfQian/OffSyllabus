@@ -1,0 +1,44 @@
+.shelfPopup{width:min(870px,96vw)}
+.shelfNote{font-size:14px;line-height:1.65;color:#52645c;margin:0 0 16px}
+.ticketGroup h3{font-size:16px;margin:19px 0 9px;color:#654328}
+.ticketGroup h3 small,.endLetters small{font:500 13px var(--sans,sans-serif);color:#646657}
+.ticketGroup>div{display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ticketStub{border:1px dashed #b6a27a;background:#f4e9cc;color:#675337;border-radius:7px}
+.ticketStub.punched{color:#fff9e7;border-style:solid;background:#195952;border-color:#1a4946}
+.ticketStub summary,.endLetters summary,.ticketPath summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:700;font-size:14px}
+.ticketStub summary{padding:10px}
+.ticketStub summary::-webkit-details-marker,.endLetters summary::-webkit-details-marker,.ticketPath summary::-webkit-details-marker{display:none}
+.ticketStub summary i{display:grid;place-items:center;min-width:38px;height:38px;border-right:1px dashed #b69b62;padding-right:8px;font:700 19px Georgia,serif}
+.ticketStub small{display:block;margin-top:5px;font-size:12px;font-weight:500}
+.ticketStub.punched small{color:#ffe3a2}
+.ticketStub p{font-size:14px;line-height:1.6;padding:0 12px 12px;margin:0}
+.ticketLeft{align-self:start;min-width:0;padding-top:14px}
+.ticketPhoto{margin:0 auto 18px}
+.ticketPath{background:#fff9e9;border:1px solid #cfc195;border-radius:5px;color:#695234;overflow-wrap:anywhere}
+.ticketPath summary{padding:13px;line-height:1.5}
+.ticketPath>div{padding:11px 14px 12px;border-top:1px dashed #d1c7a6}
+.ticketPath b{display:block;font-size:15px;color:#155d57;margin:4px 0}
+.ticketPath p,.ticketLetter .endLetters p{font-size:14px;line-height:1.7;margin:0;overflow-wrap:anywhere}
+.endLetters{border-bottom:1px solid #d8cba2}
+.endLetters summary{padding:10px 3px;color:#185a55}
+.endLetters small{margin-left:auto}
+.endLetters summary:after,.ticketPath summary:after{content:'＋';font-size:16px;color:#966329}
+.endLetters[open] summary:after,.ticketPath[open] summary:after{content:'−'}
+.ticketPath summary:after{margin-left:auto}
+.ticketLetter .endLetters p{padding:0 10px;margin:0 0 10px;border-left:3px solid #b1cabe}
+.ticketLeft .shelfLink{width:100%;margin-top:8px}
+.ticketLeft .ticketPhoto>div{aspect-ratio:1.34}
+.ticketLeft .ticketPhoto>div>i{width:100%;height:100%}
+@media(max-width:850px){
+ .ticketGroup>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ticketLeft{width:100%;padding-top:4px}
+}
+@media(max-width:575px){
+ .ticketStub summary{padding:9px 6px;gap:6px;font-size:13px}
+ .ticketStub summary i{min-width:24px;padding-right:4px;font-size:15px}
+ .ticketStub small{font-size:11px}
+ .ticketPhoto{width:235px;margin-bottom:14px}
+ .ticketLeft .ticketPhoto>div{max-height:105px;aspect-ratio:2}
+ .ticketPath summary,.ticketLeft .shelfLink{padding:9px 12px;min-height:40px}
+}
+@media(max-width:355px){.ticketGroup>div{grid-template-columns:1fr}}

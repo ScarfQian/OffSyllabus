@@ -38,8 +38,8 @@ function front(){
  <div class="start">${saved?go('继续上次的生活','continue'):go('从一年级开始','journey')}
  ${saved?b('journey','重过一生','glass wide'):''}${b('new','直达高三百日','glass wide')}</div>
  <div class="sideEntrances">${b('practice','<i>?</i> 新手教学 · 跟小满练一手','lessonStart')}${b('termIntro','<i>↗</i> 直达青椒篇','termStart')}</div>
- <div class="sideline">${saved?'<span>'+esc(last.name)+' · '+slotLabel(last)+'</span>':''}${b('life','人生地图','link')}${Object.keys(pastChoices()).length?b('atlas','高三图鉴','link'):''}${b('saves','本机日记 '+saved+' / 3','link')}</div></main>
- <footer class="coverFoot"><span>五分钟的去向　 ·　1.1.0</span><span>按决定自动存档　 ·　可随时离开</span></footer>`;
+ <div class="sideline">${saved?'<span>'+esc(last.name)+' · '+slotLabel(last)+'</span>':''}${b('life','人生地图','link')}${b('tickets','车票夹 '+collectedTickets().size+'/'+ticketKeys.length,'link')}${Object.keys(pastChoices()).length?b('atlas','高三图鉴','link'):''}${b('saves','本机日记 '+saved+' / 3','link')}</div></main>
+ <footer class="coverFoot"><span>五分钟的去向　 ·　1.2.0</span><span>按决定自动存档　 ·　可随时离开</span></footer>`;
 }
 function setup(){
  backdrop(9);
@@ -109,15 +109,36 @@ function placeScreen(){
  }).join('')}</div>
  ${errands()}<div class="tail">${historyLine()}<small>照课表只复习和睡觉，不替你赴约或出牌。</small></div></section>`;
 }
+// 先看现有牌能不能配上，通用牌可以切换科目。标注只提醒组合，不承诺一定抽到。
+function draftNote(id){
+ const c=cards[id],t=c.type,d=g.deck.map(i=>cards[i]),m=g.method.id,sub=c.sub;
+ if(m===0&&[0,3,1].includes(t)){
+  const can=d.some(p=>(t===1?[0,3].includes(p.type):p.type===1)&&(!sub||!p.sub||sub===p.sub));
+  return can?(t===1?'接同科专注或挑战':'后接同科复盘'):'缺同科'+(t===1?'专注或挑战':'复盘');
+ }
+ if(m===1&&t===2)return '起手 · 叫来同伴接棒';
+ if(m===2&&(t===3||t===4)){
+  const other=t===4?3:4;
+  return d.some(p=>p.type===other)?(t===4?'为下一张挑战蓄力':'放在休息后出'):'还缺'+types[other]+'牌';
+ }
+ if(m===3){
+  if(t===5)return '万能起手 · 再凑两色';
+  if(!d.some(p=>p.type===5))return '先带一张灵感';
+  if(!d.some(p=>p.type===t))return '灵感后 · 补一种新牌';
+ }
+ const count=d.filter(p=>p.type===t).length;
+ if(c.sub===g.sub[minIx(g.k)])return '补薄弱科 · '+c.sub;
+ return count?'已有'+count+'张'+types[t]:'第一张'+types[t]+'牌';
+}
 function cardFace(id,action='play'){
  const c=cards[id],active=action==='play',deck=action==='store',v=active?planCard(id):null;
  const f=v?v.f:parseFx(c.fx),off=deck?(g.deck.includes(id)&&g.deck.length<=10||['table','hand'].includes(g.stage)&&g.hand.includes(id)):!!v?.block;
  const i=g.hand.indexOf(id);
- const caption=v?.method.wild?'万能 · '+types[c.type]+(v.ap?'':' · 免费'):v?.method.ready?'★ '+types[c.type]+' · '+lines5[g.method.id][0]:v?.method.free?'免费 · '+types[c.type]+(v.method.wild?' · 万能':''):v?(v.combo?'连携 · '+v.combo:types[c.type]+' · '+skills[c.skill]):types[c.type]+' · '+skills[c.skill];
+ const caption=v?.method.wild?'万能 · '+types[c.type]+(v.ap?'':' · 免时段'):v?.method.ready?'★ '+types[c.type]+' · '+lines5[g.method.id][0]:v?.method.free?'免时段 · '+types[c.type]+(v.method.wild?' · 万能':''):v?(v.combo?'连携 · '+v.combo:types[c.type]+' · '+skills[c.skill]):types[c.type]+' · '+skills[c.skill];
  const sub=c.sub||(v&&(f.k||f.r)?g.sub[g.sel]:c.from==='周末选牌'?'通用':c.from);
  return button(action,id,`<div class="cardtop"><b>${v?v.ap:c.ap}</b>${sub}<span>${'◆'.repeat(lv(id))}</span></div>${art(c.icon)}
  <div class="cardbody"><h3>${c.name}</h3><small>${caption}</small><div class="benefits">${effects(f)}</div></div>
- <div class="cardfoot">${deck?(g.archive.includes(id)?'放回牌组':['table','hand'].includes(g.stage)&&g.hand.includes(id)?'正在手里':'暂存')+(g.xp[id]?' · '+g.xp[id]+' 次':''):v?.block||(active&&g.stage==='table'?tablePreview(id,v):v?.free?'首次使用减免':v?.issues.join(' / '))||(active?'['+(i+1)+']　'+(lv(id)<3?g.xp[id]+'/'+(lv(id)===1?4:10)+' 次':'已熟练'):'带走这张牌')}</div>`,'card type'+c.type+(v?.method.wild||v?.method.ready||v?.method.free||v?.combo?' chain':''),off,'基础作用 · '+describe(c.fx));
+ <div class="cardfoot">${deck?(g.archive.includes(id)?'放回牌组':['table','hand'].includes(g.stage)&&g.hand.includes(id)?'正在手里':'暂存')+(g.xp[id]?' · '+g.xp[id]+' 次':''):v?.block||(active&&g.stage==='table'?tablePreview(id,v):v?.free?'首次使用减免':v?.issues.join(' / '))||(active?'['+(i+1)+']　'+(lv(id)<3?g.xp[id]+'/'+(lv(id)===1?4:10)+' 次':'已熟练'):draftNote(id))}</div>`,'card type'+c.type+(v?.method.wild||v?.method.ready||v?.method.free||v?.combo?' chain':''),off,'基础作用 · '+describe(c.fx));
 }
 function handScreen(){
  backdrop(g.loc);
@@ -156,7 +177,7 @@ function weekScreen(){
  <p class="instruction">${g.route<0?'没有接长约，没人白等。下周想好再出发。':done?message+'　'+names[who]+' 信任 +3'+(g.stories[g.route]===4?'　获得 '+rewardText(g.route):''):'故事停在这一章，下回和'+names[who]+'一起继续。'}</p>
  <div class="latest">${g.sub.map((s,i)=>{const v=round(g.k[i]-g.weekStart[i]);return pill(s+' '+(v>=0?'+':'')+v);}).join('')}　掌握变化</div>
  <div class="weekNote">${g.cases.at(-1).title}　·　${g.cases.at(-1).choice}　/　现场出牌 ${g.method.results.find(x=>x.week===g.week)?.cards.length||0} 张 · 自选 ${g.activeDays.filter(d=>Math.ceil(d/7)===g.week).length} 天　/　家里信任 ${g.home.trust}　担心 ${g.home.worry}</div>
- <h3>选一张牌，下次带在手边</h3>
+ <h3>下次先抽哪张牌　<small>${lines5[g.method.id][0]} · ${lines5[g.method.id][1]}</small></h3>
  <div class="hand draft">${g.draft.map(id=>cardFace(id,'draft')).join('')}</div>
  <div class="foot"><small>可在牌组里暂存不用的牌，调节抽到常用牌的机会。</small>${button('draft',-1,'这周休息 · 压力−10 健康+4','glass')}</div></section>`;
 }

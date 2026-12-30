@@ -10,7 +10,7 @@ function wishLine(){
  const s=g.run,n=goods[s.wish][0],left=price(s.wish)-g.c;
  if(hasThing(s.wish))return n+' 已收入书包';
  const cost=s.way===2?'兼职存款 '+s.fromWork+' / '+price(s.wish)+' 元':left>0?'还差 '+left+' 元':'已经攒够啦';
- return '想买'+n+' · '+cost;
+ return '心愿 · '+n+'　'+cost;
 }
 function street(tab='shop',info=''){
  const s=g.run,book=s.booking,booking=bookingTime(),can=booking||g.stage==='place';
@@ -36,7 +36,8 @@ function street(tab='shop',info=''){
   <div class="receipts">${[...s.transactions,[1,'出门时',s.beginMoney,s.beginMoney]].map(([d,label,v,bal])=>`<div><span>${calendar(d).short}</span><b>${label}</b><em>${v>=0?'+':''}${v}</em><span>余额 ${bal}</span></div>`).join('')}</div>`;
  }else{
   const work=tab==='jobs';
-  html+=`<p>${msg} 每周至多两次。${work?'同一家每多做一次，下次多3元，最多加9元。':'到场亲自答题。没答对，可以在之后的手牌里用复盘补回来。掌握达到65和80后，增益会递减。'}</p>
+  html+=`<p>${msg} 每周至多两次。${work?'同一家每多做一次，下次多3元，最多加9元。加单多挣6元，另耗6精力，压力 +4。':'到场亲自答题。没答对，可以在之后的手牌里用复盘补回来。掌握达到65和80后，增益会递减。'}</p>
+  ${work?'<small>精力低于25或压力达到72，出牌时掌握和稳定的收益会减少。考试看休息后的状态，精力低于48或压力超过45会影响发挥。</small>':''}
   ${work?'':'<div class="pair topics">'+g.sub.map((n,i)=>button('courseSubject',i,n+' '+g.k[i],'chip '+(shopSubject===i?'picked':''))).join('')+'</div>'}
   <div class="shoplist">${(work?jobs:lessons).map((x,i)=>{
    const id=i+(work?0:3),off=canGo(id),cost=work?wages(i):lessonCost(i);
@@ -48,15 +49,24 @@ function street(tab='shop',info=''){
  }
  popup('放学街　/　'+currentNews()[0],html,'streetbook');
 }
+function shiftChoices(o){
+ return [0,1].map(i=>{
+  const p=shiftPreview(o,i),title=o.task[i?4:1];
+  if(p.blocked)return [title,'精力不够，还差 '+round(p.cost-g.e)+' 点。可以按时收工。',true];
+  const what=i?o.task[5]:'加单，精力另减6，压力 +4';
+  const next='睡后精力 '+p.rested+'，压力 '+p.pressure;
+  return [title+' · 实收 '+p.income+' 元',what+' · '+next,false];
+ });
+}
 function outingScreen(){
  const s=g.run,o=s.session,{id,task,topic,q}=o,work=id<3,school=work?jobs[id]:lessons[id-3];
  backdrop(work?school[3]:school[2]);
  const title=outName(id),intro=work?'放学打工　·　'+jobs[id][4]+' +2　·　基础工钱 '+o.base+' 元':'放学补课　·　'+g.sub[topic]+'　/　'+(o.cost?'费用 '+o.cost+' 元':'校内免费');
- const opts=work?[[task[1],task[2]+' · 另挣6元，精力另减6，压力 +4'],[task[4],task[5]]]:q.order.map(i=>[quickBank[q.index][2+i],'选这个答案',false,i]);
+ const opts=o.done?[]:work?shiftChoices(o):q.order.map(i=>[quickBank[q.index][2+i],'选这个答案',false,i]);
  return `<section class="eventstage outstage"><div class="sheet outingpaper">
  ${head(intro,title,art(work?[3,6,13][id]:[9,7,5][id-3]))}
  <p>${o.done?o.result:work?task[0]:quickBank[q.index][1]}</p>
- <small>${o.done?o.effect:work?'做完这一班会消耗 '+jobs[id][2]+' 精力。':'回答后会讲解思路。不会用掉课间小题的机会。'}</small></div>
+ <small>${o.done?o.effect:work?'这班用 '+jobs[id][2]+' 精力。今晚「'+beds[g.plan.bed][0]+'」，睡 '+beds[g.plan.bed][1]+' 小时。':'回答后会讲解思路。不会用掉课间小题的机会。'}</small></div>
  ${o.done?'<div class="foot">'+b('ledger','查看账本','glass')+go('按计划休息','outNext')+'</div>':options('doOuting',opts,'evopts')}</section>`;
 }
 screens.outing=outingScreen;

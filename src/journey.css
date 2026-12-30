@@ -28,6 +28,14 @@
 .routeBoard.fullBoard{padding:22px 3.4vw;justify-content:center}
 .paperRide,.afterRide,.echo{width:min(1110px,100%);position:relative}
 .paperRide{background:linear-gradient(104deg,#fff9eafc,#fff4d9fb);border:1px solid #fffadb;outline:1px solid #ae875a7d;outline-offset:-6px;border-radius:12px;padding:clamp(24px,2.4vw,38px);box-shadow:0 6px 0 #654e3799,0 12px 60px #061d24a8}
+.examScrap .inkAnswer{background:#edf4df;border-color:#3a735c}
+.examScrap .inkAnswer small{font-weight:750;color:#245f54}
+.examScrap .noteTop{margin-block:14px}
+.examScrap .planTail{flex-wrap:wrap}
+.checkedPaper{font-size:15px;line-height:1.7;color:#f1edd4}
+.checkedPaper b,.checkedPaper summary{color:#ffdc95}
+.checkedPaper summary{cursor:pointer;padding:8px 0}
+.checkedPaper p{padding-top:10px;border-top:1px dashed #f3ecbf55;overflow-wrap:anywhere}
 .splitRide,.gateRide,.largeRide,.flipRide,.lastTicket{display:grid;grid-template-columns:1fr 1.07fr;gap:clamp(26px,3vw,55px);align-items:center}
 .paperRide>*{min-width:0}
 .copy{font-size:clamp(16px,1.23vw,20px)}
@@ -138,6 +146,11 @@ details.prevNote>summary{cursor:pointer;font-weight:700;min-height:24px}details.
 .errand.done:not(.inFocus){background:#e0eee1;color:#146356}
 .boardTip{background:#ede6cd;padding:4px 14px;border-radius:5px;line-height:1.5}
 .boardTip span{font-weight:600;color:#305c51}
+.boardRide .planTail,.boardRide .boardTip{flex-wrap:wrap}
+.boardRide .planTail>span{flex:1 1 310px;overflow-wrap:anywhere}
+.boardRide .planTail .gold,.recordMove{flex:none}
+.recordMove{color:#77421b;font-weight:650;padding:6px;font-size:14px}
+.boardRide .boardTip>span{flex:1 1 200px}
 .playMoves{display:grid;grid-template-columns:repeat(var(--size),minmax(0,1fr));gap:9px}
 .moveCard{min-width:0;justify-content:flex-start;padding:9px 10px 11px;border-color:var(--suit);background:linear-gradient(#fff4d600,#fff5dd 60%),var(--card);box-shadow:0 3px var(--suit)}
 .moveCard.used{opacity:.52;box-shadow:none;filter:saturate(.5)}

@@ -94,7 +94,7 @@ function whyHere(node){
  if(stem==='temper'&&n===s.temper)return [65,natures[n][0]+'的你','self'];
  if(stem==='friend'&&g.friend[n]>=4)return [18+g.friend[n]+(s.temper===0?12:0),names[n]+'信任 '+g.friend[n],'pal'];
  if(stem==='work'&&s.job[n])return [120,jobs[n][0]+'的经历','new'];
- if(stem==='own'&&hasThing(n))return [130,'有了'+goods[n][0],'new'];
+ if(stem==='own'&&hasThing(n))return [130,'带上了'+goods[n][0],'new'];
  if(k==='lesson'&&s.classes)return [90,'上过补习课','new'];
  if(k==='poor'&&g.c<24)return [25,'零钱不到24元','life'];
  if(k==='room'&&g.room.mutual>=44)return [45,'六班互助达到44','pal'];
@@ -164,7 +164,7 @@ const linksByOrigin={
  case_bowl:'爸爸在车票背面画的那家小馆就在车站旁。陈放带你去认门。桌上放了三双筷子，你们明明只有两个人。',
  leftcold_bowl:'你去还饭盒，碰见小齐家里人在面馆换班。陈放说，留给晚班的那张桌子上，一直多摆了一双筷子。',
  lost_ticket:'夜校毕业照的背面写着校址。小齐查到一班绿皮车能到那里。他把硬座、过路和住宿分别写在草稿本的三行上。',
- reread_reply:'你还给知遥的本子里夹了一只信封。封口写着「关于那一步，我们可以等到夏天再聊」。',
+ reread_reply:'知遥托小满把错题本带回来。翻到河流那一页，夹着一封回信。「我换了个画法，你再看看？」',
  othermic_sound:'那次替人道歉的录音还差十二秒，阿澈不想把那阵沉默剪掉。他把红色按键让给你。',
  guard_lost:'校徽背面刻着一个名字。知遥在赠书簿上也找到了它。那个人没读完高中，后来却常来给图书馆送书。',
  emptybus_neighbour:'一起去看路灯的学生里，有个就住在陈放隔壁。他问能不能商量一下两家晚上挪桌子的时间。',

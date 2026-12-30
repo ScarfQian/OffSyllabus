@@ -2,13 +2,14 @@
 // 不使用 DOM 的长篇规则测试。用独立序列挑选有效的玩家输入，不改变游戏里的抽签序列。
 const fs=require('node:fs');
 const {modules}=require('../src/build.cjs');
-const source=modules.slice(0,modules.indexOf('views')).map(n=>fs.readFileSync(__dirname+'/../src/'+n+'.js','utf8')).join('\n');
+const source=[...modules.slice(0,modules.indexOf('views')),'album-ui'].map(n=>fs.readFileSync(__dirname+'/../src/'+n+'.js','utf8')).join('\n');
 function test(){
  let seed=51,step=0;
  const pick=a=>{seed=(Math.imul(22695477,seed)+1)>>>0;return a[Math.floor(seed/4294967296*a.length)];};
  const check=(v,m)=>{if(!v)throw Error([m,g.stage,g.life?.at,g.life?.origin,step].join(' · '));};
  const go=(a,i=0)=>check(travel(a,i),a+' '+i);
- const termEnds=new Set(),decisions=new Set(),helpers=new Set();
+ const termEnds=new Set(),decisions=new Set(),helpers=new Set(),tickets=new Set();
+ let brokenTrust;
  const careers=new Set(),rulings=new Set();
  const reject=(action,i,why)=>{
   const before=JSON.stringify(g);
@@ -26,7 +27,7 @@ function test(){
   check(a.role==='lead'||a.role==='share','未知团队角色');
   check(preview().chapter===(a.role==='lead'?'独立带组':'共同指导'),'分工页的项目角色');
   const expanded=a.threshold===4,prepaid=Number(a.role==='share');
-  check(a.ceiling===4+Number(a.hadGroup||a.grant)+Number(expanded)&&a.budget===a.ceiling-prepaid,'项目总额和可支配额度');
+  check(a.ceiling===4+Number(!!a.hadGroup)+Number(!!a.grant)+Number(expanded)&&a.budget===a.ceiling-prepaid,'项目总额和可支配额度');
   check(prepaid?[1,2].includes(a.earmark)&&!expanded:a.earmark===-1,'共同指导预付项目');
   reject('custom',18,'空排班不能交');
   // 先按擅长分工，再把两个人互换，最后让三人都接到自己想试的任务。
@@ -39,18 +40,18 @@ function test(){
   check(ids()===crew.join(),'同一人兼任或交换后丢人');
   reject('custom',12,'未分配时不能退还额度');
   [9,9,9].forEach(custom);reject('custom',9,'单项超过三份');
-  for(let i=3;i<a.budget;i++)custom(10);
+  for(let i=3;i<a.budget;i++)custom(i<6?10:11);
   reject('custom',11,'项目经费透支');
   [12,12,12].forEach(custom);
-  for(let i=3;i<a.budget;i++)custom(13);
+  for(let i=3;i<a.budget;i++)custom(i<6?13:14);
   funds.forEach((n,j)=>{for(let i=0;i<n;i++)custom(9+j);});
-  if(five){
+  if(five||x.flags.lineWork===3){
    custom(15);custom(16);
    check(preview().sheet.jobs.map(t=>t.coach).join()==='false,true,false','陪练没有转移');
    custom(16);
   }else reject('custom',15,'没有五分钟仍能陪练');
   if(coach>=0)custom(coach+15);
-  const work=crew.map((id,j)=>groupMembers[id].skill[j]+Number(id===a.convener)+funds[j]+Number(j===coach)+Number(j===a.earmark));
+  const work=crew.map((id,j)=>groupMembers[id].skill[j]+Number(id===a.convener)+funds[j]+Number(j===coach)+Number(j===a.earmark)+Number(j===2&&x.profile?.stats[3]>=8));
   const need=[3,3,expanded?4:3],expect=work.map((n,j)=>n>=need[j]);
   const d=preview().sheet;
   check(d.staffed&&d.left===a.budget-sum(funds)&&d.coaching===coach&&d.jobs.every((t,j)=>t.ready===expect[j]&&t.need===need[j]&&t.work===work[j]),'分工预览失真');
@@ -58,7 +59,7 @@ function test(){
   custom(18);reject('custom',18,'排班重复结算');
   const b=x.career;
   check(x.pause==='rainCall'&&b.crew.join()===crew.join()&&b.funds.join()===funds.join()&&b.done.join()===expect.join(),'排班提交不符');
-  check(b.reserve===d.left&&b.coach===coach&&x.cash===cash&&x.five===five-Number(coach>=0),'经费与五分钟没有分账');
+  check(b.reserve===d.left&&b.coach===coach&&x.cash===cash&&x.five===five-Number(coach>=0&&x.flags.lineWork!==3),'经费与五分钟没有分账');
   if(expect.includes(false))check(b.risk===expect.indexOf(false),'没准备好的工作应先遇到问题');
  };
  const mailPairs=new Set(),mailActions=new Set();
@@ -80,9 +81,9 @@ function test(){
   if(ways[0])custom(ways[0]);
   custom(3+ways[1]);check(!preview().inbox.issue,'完成分工还不能寄信');
   custom(6);reject('custom',6,'重复寄信');
-  check(x.pause==='lastPanel'&&x.career.mail.every((r,j)=>r.id===ids[j]&&r.way===ways[j]),'回信写错了人或工作');
+  check(x.pause==='bracket'&&x.career.mail.every((r,j)=>r.id===ids[j]&&r.way===ways[j]),'回信写错了人或工作');
   check(x.five===five&&x.heart===Math.min(10,heart+Number(personal===-1)),'招新费用');
-  if(personal>=0)check(knows(x,invitations[ids[personal]].item),'没留下学生的东西');
+  if(personal>=0)check(knows(x,projectInvites(a)[ids[personal]].item),'没留下学生的东西');
   for(const v of ways)mailActions.add(v);
  };
  const panel=(x,task,witness)=>{
@@ -101,7 +102,8 @@ function test(){
   const needs=[];
   if(!open[task])needs.push('本方向有记录的代表作');
   if(!open[task]||!match)needs.push('相应的分工页');
-  if(!a.mentors.some(Boolean)&&!a.joint&&!a.mail.some(r=>r.way===0))needs.push('带新人的实例');
+  if(!a.practice&&!a.mentors.some(Boolean)&&!a.joint&&!a.mail.some(r=>r.way===0))needs.push('带新人的实例');
+  if(open[task]&&!a.coSigned&&(a.rescue===task&&!a.extraClass||x.flags.liang==='no'&&!x.flags.proof?.boundary&&task===1))needs.push('补位与原始记录的说明');
   const pass=needs.length===0;
   check(file.needs.join()===needs.join(),'反馈单遗漏缺项');
   check(file.task===task&&file.id===witness&&file.match===match&&file.complete&&file.pass===pass,'代表作与分工页核对');
@@ -119,11 +121,11 @@ function test(){
   check(a.role==='lead'?['lead','handover'].includes(a.finalRole):a.finalRole==='share','共同指导和项目交接混淆');
   check(x.job===postName(a.finalRank,a.finalRole)&&endingNote(x).includes(ranks[a.finalRank]),'结尾工牌和职称不一致');
   check(row.最终职称===ranks[a.finalRank]&&row.申报前职称===ranks[a.rank]&&row.申报方向===tracks[a.track]&&row.本轮申报===a.request,'纪念册职称与申报');
-  const original=[caseNames[a.claim]||'未送审',groupMembers[a.witness]?.name||'未送审'];
+  const original=[claimLabels(a)[a.claim]||'未送审',groupMembers[a.witness]?.name||'未送审'];
   check(row.原送审.join()===original.join()&&row.次年补件.join()===(a.secondFile||[]).join(),'纪念册改写了首次送审材料');
   if(a.request==='次年通过'){
    const task=a.reviewNeeds.includes('本方向有记录的代表作')?(a.track?1:2):a.claim;
-   check(a.revised?.claim===task&&a.revised.witness===a.crew[task]&&row.代表作===caseNames[task]&&row.证明人===groupMembers[a.crew[task]].name,'补交后应使用新代表作和相应证明人');
+   check(a.revised?.claim===task&&a.revised.witness===a.crew[task]&&row.代表作===claimLabels(a)[task]&&row.证明人===groupMembers[a.crew[task]].name,'补交后应使用新代表作和相应证明人');
   }else check(!a.revised&&row.代表作===original[0]&&row.证明人===original[1],'未补交成功却改写了材料');
   check(row.曾独立带组===a.wasLead&&row.下一期===({share:'共同指导',lead:'继续独立主持',handover:'交接给任青'})[a.finalRole],'纪念册项目角色');
   check(a.reserve>=0&&a.reserve+sum(a.funds)+Number(a.storm==='当班人复核')===a.budget,'雨夜经费不守恒');
@@ -134,8 +136,8 @@ function test(){
   check(row.能带新人.join()===trained.join(),'带教记录遗漏同行半程的赵川或重复计数');
   check(row.团队去向.length===3&&row.团队去向.every(line=>book.同行.includes(line))&&row.团队独立完成===a.autonomous,'纪念册团队去向');
   check(x.story.filter(r=>r.id==='projectSign').length===Number(a.role==='lead'),'独立负责人验收次数');
-  check(row.项目招新.length===2&&row.项目招新.every((letter,i)=>letter.姓名===invitations[a.mail[i].id].name&&letter.后来===invitations[a.mail[i].id].after[a.mail[i].way]),'纪念册和招新回复不一致');
-  check(['groupTerms','teamWall','inbox','lastPanel','newBadge','lateClass','writeBack'].every(id=>x.story.filter(r=>r.id===id).length===1),'职业章节重复或未完成');
+  check(row.项目招新.length===2&&row.项目招新.every((letter,i)=>letter.姓名===projectInvites(a)[a.mail[i].id].name&&letter.后来===projectInvites(a)[a.mail[i].id].after[a.mail[i].way]),'纪念册和招新回复不一致');
+  check(['groupTerms','teamWall','inbox','bracket','lastPanel','newBadge','lateClass','writeBack'].every(id=>x.story.filter(r=>r.id===id).length===1),'职业章节重复或未完成');
   careers.add(a.finalRole);rulings.add(a.request);
  };
  const coverage=new Set(),side=new Set(),ends=new Set(),cases=new Set(),families=new Set();
@@ -225,7 +227,12 @@ function test(){
    for(let i=first;i<order.length;i++)if(!locks[i])collect([...p,i],i+1);
   }
   collect([],0);check(options.length,'没有可提交方案');
-  const take=pick(options);
+  let take=pick(options);
+  // 有资格走试带时，先保留该支线。两轮计划均用正常可选项，不能凭空授予带组记录。
+  if(['rankPlan','rankAgain'].includes(z.id)&&!coverage.has('pilotGroup')&&!x.career.hadGroup&&!canLead(x)){
+   const prep=z.id==='rankPlan'?3:4;
+   take=options.find(a=>a.length&&!a.includes(prep))??take;
+  }
   if(z.id==='priority'&&take.length>1&&pick([0,1]))take.reverse();
   take.forEach(i=>go('mark',i));
   const cash=x.cash,expected=z.id==='campus'?campusCost(x,take):null;
@@ -255,7 +262,7 @@ function test(){
   const deep=n<12;
   // 第二聘期的操作不改变旧版测试为其余 540 局抽取的选择序列。
   let previousSeed;
-  for(step=0;step<135;step++){
+  for(step=0;step<165;step++){
    if(g.stage!=='journey'){playHundred();continue;}
    const x=g.life,z=sceneFor(x);
    if(n<12||step%9===0){
@@ -266,13 +273,16 @@ function test(){
    check([x.cash,x.five,x.home,x.heart,x.study,x.paper,x.craft,x.work,...x.uses].every(v=>Number.isFinite(v)&&v>=0),'资源越界');
    check(x.five<=cap5&&x.heart<=10&&x.home<=10&&x.study<=20,'超过上限');
    coverage.add(z.id);
-   if(z.id==='rankDoor')previousSeed=seed;
+   if(z.id==='rankDoor'){
+    previousSeed=seed;
+    if(!brokenTrust&&!x.pause&&x.flags.liang==='no')brokenTrust=JSON.stringify(g);
+   }
    if(z.id==='lateClass'&&x.pause)seed=previousSeed;
    if(x.pause){go('next');continue;}
    if(z.id==='detour')side.add(x.cross.id);
    if(z.id==='missed')tally.missed++;
    if(z.kind==='end'){
-    const book=tripCopy(x);
+    const book=tripCopy(x);tickets.add(book.结局);
     check(book.去向&&book.走过的路.length===x.story.length&&x.story.at(-1).id==='writeBack','终点');
     check(!JSON.stringify(book).includes('undefined'),'纪念册空值');
     check(x.position!=='teach'||x.flags.degree==='博士','教职');
@@ -292,8 +302,53 @@ function test(){
    }
    switch(z.kind){
     case 'gate':go('custom',0);go('custom',pick([1,2]));break;
+    case 'examSheet':{
+     const original=z.r.original;
+     if(z.visit)reject('custom',z.discard,'临时站排除的干扰项仍可点');
+     if(z.at===0&&z.order.length>1){
+      custom(original);go('undo');check(preview().r.original===original,'重看改变了原卷');
+     }
+     custom([4,original,0][n%3]);break;
+    }
+    case 'stop':{
+     if(n%13===0){custom(61);break;}
+     custom(n%4);reject('custom',60,'临时站空交');
+     for(let j=0;j<4&&!preview().d.ready;j++){
+      const state=preview(),legal=counts(9).flatMap((_,i)=>state.active(i)?[i]:[]);
+      check(legal.length,'临时站卡住');custom(10+pick(legal));
+     }
+     check(preview().d.ready,'临时站未完成');custom(60);break;
+    }
+    case 'windows':{
+     reject('custom',5,'未查窗便离开');
+     const i=pick(z.canAsk?[0,1,2,3,4]:[0,1,2,3]);custom(i);
+     reject('custom',i,'重复开同一扇窗');
+     if(!preview().fixed&&pick([0,1]))custom((i+1)%4);
+     custom(preview().fixed?5:pick([5,6]));break;
+    }
+    case 'proof':{
+     const five=x.five;
+     reject('custom',7,'空交返修信');
+     if(five&&pick([0,1]))custom(6);
+     for(let c=0;c<5;c++){
+      const d=preview().desk,free=d.choices.flatMap(t=>t.lock?[]:[t.i]);
+      if(!free.length)break;
+      const i=pick(free);custom(i);reject('custom',i,'重复提交便签');
+     }
+     const before=preview().desk;
+     check(before.left>=0&&before.free<=before.limit&&x.five===five,'接力或预扣错误');
+     custom(7);
+     check(x.five===Math.min(cap5,five-Number(before.proof.nights>2)+Number(before.proof.support)),'接力收费错误');
+     break;
+    }
     case 'paper':go('custom');go('custom');break;
     case 'clock':go('custom',1);go('custom',0);go('custom',2);break;
+    case 'shiftReview':{
+     reject('custom',5,'没批注就把表交回');
+     if(n%5===4)go('custom',4);
+     else{go('custom',n%4);preview();go('custom',5);}
+     break;
+    }
     case 'subjects':for(const s of combinations[n%12])go('custom',[...first,...extras].indexOf(s));go('custom',6);break;
     case 'plan':plan(z,x);break;
     case 'table':playBoard(z,x);break;
@@ -351,8 +406,17 @@ function test(){
     const list=sceneFor(x).answers.flatMap((a,i)=>a.lock?[]:[i]);
     check(list.length,'没有出口');
     const pilot=z.id==='groupOffer'&&!coverage.has('pilotGroup')&&z.answers[0].next==='pilotGroup';
-    const forced=z.id==='depth'?(deep?1+n%2:0):deep&&z.id==='split'?1:pilot?0:null;
-    go('pick',forced??pick(list));
+    const applyLab=z.id==='termChoice'&&!termEnds.has('lab')&&canLead(x)&&z.answers[1].label==='留下独立带组';
+    const forced=applyLab?1:z.id==='depth'?(deep?1+n%2:0):deep&&z.id==='split'?1:pilot?0:null;
+    let chosen=forced??pick(list);
+    // 余下博士局按普通选项抽取。先让有资格的几届走完评审和试带。
+    if(z.id==='offers'&&x.flags.degree==='博士'&&list.includes(0)&&(!coverage.has('pilotGroup')||termEnds.size<4||n%3!==0))chosen=0;
+    if(z.id==='groupOffer'&&!coverage.has('projectSign'))chosen=0;
+    if(z.id==='pilotGroup'&&!coverage.has('projectSign'))chosen=0;
+    if(z.id==='rankPanel'&&!coverage.has('rankAgain'))chosen=1;
+    if(z.id==='termChoice'&&!coverage.has('pilotGroup')&&!canLead(x)&&x.flags.renew)chosen=0;
+    check(list.includes(chosen),'覆盖分支时选了锁定项');
+    go('pick',chosen);
    }
   }
   check(false,'路径超长');
@@ -391,8 +455,9 @@ function test(){
  // 追加定向局，不把直达入口的站点计入前面从入学开始的 540 局覆盖。
  let careerCases=0;
  const careerRun=({start,track,prep,first=0,again,rank,group=0,pilot,terms=0,rain=0,sign=0,
-  crew=[0,1,2],funds=[0,1,1],coach=-1,independent=false,overtime=false,claim,wrong=false,redo,badge=0,role,finalRank})=>{
-  beginSecondTerm(start,732+careerCases++);
+  crew=[0,1,2],funds=[0,1,1],coach=-1,independent=false,overtime=false,claim,wrong=false,redo,badge=0,role,finalRank,signed=false,fromLife=false,expect})=>{
+  if(fromLife){g=JSON.parse(brokenTrust);start=Number(g.life.flags.termChoice==='lab');careerCases++;}
+  else beginSecondTerm(start,732+careerCases++);
   const x=g.life;
   const at=id=>check(!x.pause&&x.at===id,'预期到达 '+id);
   const advance=()=>{if(x.pause)go('next');};
@@ -403,12 +468,15 @@ function test(){
    check(!planInfo(x,preview()).issue,'准备工作时间冲突');
    go('submit');advance();
   };
-  choose('rankDoor',track);submit('rankPlan',prep);
+  choose('rankDoor',track);if(x.at==='lateSeat')choose('lateSeat',1);submit('rankPlan',prep);
   check(x.career.rank===0&&x.career.hadGroup===!!start,'直达入口错误授职');
   choose('rankPanel',first);
   if(again!=null){
    check(x.career.rank===0,'等一学年前已晋升');
-   const heart=x.heart;choose('rankAgain',again);
+   const heart=x.heart;
+   const fix=firstDefects(x.career).map(t=>rankFixes.findIndex(([n])=>n===t));
+   submit('rankAgain',again?[4]:fix);
+   if(!again)check(x.career.rankRepair.length===fix.length,'补件记录遗漏');
    check(x.heart===heart-Number(again===0),'复评时间成本');
   }
   check(x.career.rank===rank&&knows(x,'副教授聘书')===(rank===1)&&!!x.career.reapplied===(again===0),'首轮职称或复评聘书');
@@ -416,7 +484,7 @@ function test(){
   if(pilot!=null)choose('pilotGroup',pilot);
   check(x.career.role===(role==='share'?'share':'lead'),'试带和主持混淆');
   choose('staffMeet',0);
-  const lead=role!=='share',base=4+Number(!!start||prep.includes(4));
+  const lead=role!=='share',base=4+Number(!!start)+Number(prep.includes(4));
   check(x.career.budget===base,'主持经历或经费申请未计入');
   choose('groupTerms',terms);
   check(x.career.earmark===(lead?-1:terms+1)&&x.career.threshold===(lead?3+terms:3)&&x.career.budget===base+(lead?terms:-1),'扩班或预付与选择不符');
@@ -452,7 +520,9 @@ function test(){
   choose('awayNight',independent||overtime?0:wrong?2:1);
   check(x.career.autonomous===independent,'独立交接条件错误');
   at('inbox');reply(x,wrong?-1:track);advance();
-  at('lastPanel');
+  if(signed)go('flip');
+  choose('bracket',0);at('lastPanel');
+  check(!!x.career.coSigned===signed,'核对署名没有记入分工页');
   const witness=claim<0?-1:(crew[claim]+Number(wrong))%3;
   panel(x,claim,witness);advance();
   if(claim>=0)check(x.career.claim===claim&&x.career.witness===witness,'首份送审材料登记错误');
@@ -465,8 +535,9 @@ function test(){
   check(x.career.promoted===(finalRank>rank),'评议结果与职称不符');
   choose('newBadge',badge);choose('lateClass',track);
   choose('homecoming',1);choose('studio',0);choose('writeBack',1);at('last');
-  const book=tripCopy(x),row=book.青年教师.职称与团队;
+  const book=tripCopy(x),row=book.青年教师.职称与团队;tickets.add(book.结局);
   checkCareer(x,book);
+  if(expect)check(book.结局===expect,'预期 '+expect+'，实际 '+book.结局);
   check(x.career.finalRole===role&&x.career.finalRank===finalRank&&knows(x,'教授聘书')===(finalRank===2),'聘任和岗位没有分别结算');
   check((claim<0)===(row.代表作==='未送审'&&row.证明人==='未送审'),'暂缓时仍伪造送审材料');
   check(!JSON.stringify(book).includes('undefined')&&book.走过的路.length===x.story.length,'职业纪念册遗漏');
@@ -477,6 +548,10 @@ function test(){
  careerRun({start:0,track:1,prep:[0],again:0,rank:1,group:1,crew:[2,0,1],funds:[0,0,0],rain:2,claim:2,wrong:true,redo:[0,1,2],role:'share',finalRank:2});
  careerRun({start:1,track:0,prep:[0,1],first:1,again:1,rank:0,group:1,terms:1,claim:-1,role:'share',finalRank:0});
  careerRun({start:1,track:1,prep:[0,2],rank:1,claim:1,wrong:true,redo:[3],role:'lead',finalRank:1});
+ careerRun({start:0,track:0,prep:[0,1,3,4],rank:1,crew:[1,2,0],funds:[2,1,1],coach:1,independent:true,claim:0,signed:true,badge:1,role:'handover',finalRank:2,expect:'倒数第二排的听课人'});
+ careerRun({start:1,track:1,prep:[0,2],rank:1,terms:1,funds:[0,1,2],rain:1,claim:1,role:'lead',finalRank:2,expect:'讲台和第三把钥匙'});
+ check(brokenTrust,'未走到带着梁敏的遗憾入职的学年');
+ careerRun({fromLife:true,track:0,prep:[0,1],rank:1,group:1,terms:1,rain:1,claim:2,signed:true,role:'share',finalRank:2,expect:'每个人自己落笔'});
  // 相同分工和雨夜选择，延期验收后可直接送审，只签已完成部分则缺核验记录。
  for(const sign of [0,1]){
   careerRun({start:1,track:1,prep:[0,2],rank:1,crew:[2,0,1],funds:[0,0,0],rain:2,sign,overtime:true,
@@ -484,6 +559,8 @@ function test(){
  }
  check(careers.size===3&&rulings.has('次年通过')&&rulings.has('次年仍留任现职')&&rulings.has('主动暂缓')&&rulings.has('同行评议通过'),'缺少职业结果');
  check(mailPairs.size===3&&mailActions.size===3,'没覆盖所有来信组合和回信方式');
+ check(ticketKeys.length===18&&tickets.size===ticketKeys.length&&ticketKeys.every(t=>tickets.has(t)),'车票夹与实得结局不同 '+ticketKeys.filter(t=>!tickets.has(t)));
+ console.log('结局',tickets.size,...tickets);
  console.log('项目招新 · 三对来信、三种安排、读档与冲突检查通过');
  console.log('职称与带组 ·',careerCases,'局定向复核',...careers,...rulings);
  check(side.size===Object.keys(corners).length,'缺插曲 '+Object.keys(corners).filter(s=>!side.has(s)));

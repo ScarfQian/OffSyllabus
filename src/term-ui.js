@@ -21,9 +21,8 @@ function openTerm(a,i){
   return;
  }
  if(a!=='termStart'||!modal.open||!modal.classList.contains('termPicker'))return;
- if(i===6||i===7)beginSecondTerm(i-6,((Date.now()^Math.floor(Math.random()*1e9))>>>0));
+ if(i===6||i===7||i<3&&termStarts[i])return registerTeacher(i,free);
  else if(i>=3){if(!resumeTerm(slots[i-3]))return;}
- else if(termStarts[i])beginTerm(i,((Date.now()^Math.floor(Math.random()*1e9))>>>0));
  else return;
  slot=free;mode='play';startingJourney=false;replayPending=null;modal.close();save();render();
  if(slot<0)toast('临时试演 · 不写入日记');

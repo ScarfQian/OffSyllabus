@@ -16,9 +16,10 @@ function calendar(d){
 }
 const exams={22:'二诊',61:'三诊',85:'适应考',100:'高考'};
 const nextExam=()=>Object.keys(exams).map(Number).find(n=>n>=g.d)||100;
+const nextStorySeed=from=>(Math.imul(1664525,from)+1013904223)>>>0;
 function rand(){
  // 存储随机状态。查看笔记、刷新页面和展开详情都不会改变第二天。
- g.seed=(Math.imul(1664525,g.seed)+1013904223)>>>0;
+ g.seed=nextStorySeed(g.seed);
  return g.seed/4294967296;
 }
 const pick=a=>a[Math.floor(rand()*a.length)];
@@ -50,6 +51,8 @@ function start({name,combo,mem,dorm,trait,seed,goal=550,family=familyDraw(seed),
  g.last='选一个你想做的回应。每天都能在日记里回看。';
  homeInit(family);initSpring(settings);startMethod(settings.method);
  if(settings.journey)schoolInheritance(settings.journey);
+ else g.profile=settings.profile?startProfile(settings.profile):drawProfile(seed);
+ schoolGift();
  g.schoolStart={k:[...g.k],skill:[...g.skill]};
  preparePractice();
  log('开学前的书桌',memories[mem][0]+' · '+talents[trait][0]+' · '+sub.slice(3).join('、'));
@@ -148,9 +151,12 @@ function dawn(){
 function chooseOpt(i){
  const ev=events[g.event],o=ev.opts[i];if(!o||g.stage!=='event'||g.c+(parseFx(o[1]).c||0)<0)return;
  const change=apply(o[1]);schedule(o[2]);log(ev.title,o[0]+'　'+change);
- g.last=o[0]+' · '+change;
+ g.last=[o[0],change].filter(Boolean).join(' · ');
  const p=ev.pic;
  if((p===5||p===6)&&(parseFx(o[1])['p'+p]>0))familyChange(2,-1,'听家里讲完了这件事。');
+ // 同学录会跟着报到证一起进档案袋。若写过两封信，具体画下的那一天优先。
+ if(ev.title==='传到一半的同学录')g.flags.futureDay=i?'window':'breakfast';
+ if(ev.when==='@letter'&&i===1)g.flags.anotherLetter=true;
  if(ev.when==='@tape'&&i===1)g.flags.tapeClub=true;
  if(ev.when==='@cut')g.flags.cutText=i===1;
  if(ev.when==='@repair'&&i===0&&g.bonds[0].miss>g.bonds[0].repaired)g.bonds[0].repaired++;
@@ -194,7 +200,7 @@ function visit(n){
  const change=apply(placeFx(n),g.sel);
  for(const item of g.pending)if(item.places?.includes(n)&&g.d<item.due)item.met=true;
  if(rising(8)&&g.bonds[locationPeople(n)])apply({['p'+locationPeople(n)]:1});
- g.last=placeName(n)+' · '+change;log('课余安排',g.last);
+ g.last=[placeName(n),change].filter(Boolean).join(' · ');log('课余安排',g.last);
  const deck=shuffle(g.deck);
  const base=g.d===1?[0,1,memoryBase+g.mem,4,deck.find(i=>cards[i].sub)]:
   [deck.find(i=>cards[i].ap===1&&cards[i].type<=2),deck.find(i=>cards[i].type===4),deck.find(i=>cards[i].sub)];
@@ -247,7 +253,7 @@ function planCard(id){
  }
  for(const k in f)f[k]=round(f[k]);
  const free=(has(28)&&c.type===5||g.stories.some((n,i)=>n===4&&arcs[i].choices[g.forks[i]]?.[2]===c.type))&&!g.spent.some(x=>cards[x].type===c.type);
- const ap=method.free?0:c.ap-Number(free);
+ const ap=method.rush?Math.max(1,c.ap-Number(free)):method.free?0:c.ap-Number(free);
  const block=g.table?.bust?'已经超时':g.t<ap?'时段不足':g.e+(f.e||0)<0?'精力不足':g.c+(f.c||0)<(g.table?.cost||0)?'零钱不足':'';
  return {f,target,method,combo:combo?.[0],block,issues,ap,free};
 }
@@ -265,14 +271,14 @@ function autoTurn(){
  if(g.stage==='place')runPlan();
 }
 const beds=[['早点关灯',9,'e40 s-10 h3 m4'],['按时睡觉',8,'e32 s-6 h1 m2'],['再做一组',6,'e15 s6 h-5 m-4 k1.35 r1']];
-function nightFx(i){
- const f=parseFx(beds[i][2]);f.e+=5*g.t-(g.dorm?1:4)+(has(23)&&i!==2?6:0);
- f.s-=(has(3)&&g.t?4:0)+(has(12)&&i===1?4:0);
+function nightFx(i,t=g.t,s=g.s){
+ const f=parseFx(beds[i][2]);f.e+=5*t-(g.dorm?1:4)+(has(23)&&i!==2?6:0);
+ f.s-=(has(3)&&t?4:0)+(has(12)&&i===1?4:0);
  if(i===0&&rising(9)){f.m+=5;f.s-=5;}
  if(i===1){f.r=0.5;f.k=0.1;}
  if(i===2&&g.late>=1){f.h-=3;f.k=0.2;f.s+=3;}
  // 先扣白天的固定消耗，再加夜间恢复，使预览和结算一致。
- f.e-=13;f.s+=(g.rest?4:9)+Number(g.d>35)+Number(g.d>80);f.m-=g.s>=66?9:6;
+ f.e-=13;f.s+=(g.rest?4:9)+Number(g.d>35)+Number(g.d>80);f.m-=s>=66?9:6;
  return f;
 }
 function sleep(i){
@@ -281,7 +287,7 @@ function sleep(i){
  g.sleep=beds[i][1];g.late=i===2?g.late+1:0;g.short+=Number(i===2);
  afterSleep(i);
  log(beds[i][0]+' · '+g.sleep+'小时',change);
- g.last='昨晚'+beds[i][0]+' · '+change;
+ g.last=['昨晚'+beds[i][0],change].filter(Boolean).join(' · ');
  if(exams[g.d])enterExam();else closeDay();
 }
 function closeDay(){
@@ -375,7 +381,7 @@ function enroll(){
  g.stage='end';log('志愿回音',id===-1?'这轮没有投出':majors[id][0]+' · '+majors[id][1]);
 }
 function keepsake(){
- return {我的打法:trainingRecap(),春天:runNotes(),家庭与同伴:familyRecord(),章节:'高考前100天',姓名:g.name,选科:g.sub,高考:g.tests.at(-1),录取:g.ending.id===-1?'待定':majors[g.ending.id].slice(0,2),
+ return {人物:profileCopy(g.life||g),我的打法:trainingRecap(),春天:runNotes(),家庭与同伴:familyRecord(),章节:'高考前100天',姓名:g.name,选科:g.sub,高考:g.tests.at(-1),录取:g.ending.id===-1?'待定':majors[g.ending.id].slice(0,2),
   开学时:g.schoolStart,原有能力:Object.fromEntries(skills.map((k,i)=>[k,g.skill[i]])),下阶段起点:g.skill.map(x=>Math.min(60,10+Math.round(x*0.6))),
   习惯:g.traits.map(i=>talents[i][0]),带走的牌:g.ending.method.map(id=>[cards[id].name,lv(id)]),信任:Object.fromEntries(names.map((n,i)=>[n,g.friend[i]])),
   共同经历:routes.map((r,i)=>[r[0],g.stories[i],arcs[i].choices[g.forks[i]]?.[0]||'尚未分支',g.stories[i]?arcEntry(i,g.stories[i]-1)[0]:'']),回忆:memories[g.mem][0],约定:g.flags,课间练习:g.questions.map(q=>[quickBank[q.id][1],q.answer===-1?'未作答':!q.answer?'答对':q.fixed?'已订正':'待订正']),我还想问:g.ending.words,日记:g.log};

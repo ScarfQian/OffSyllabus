@@ -140,17 +140,32 @@ function openOuting(id,scheduled){
  s.session={id,topic,cost,q,scheduled,done:false,base:id<3?wages(id):0,task:id<3?shiftTask(id):null};
  g.stage='outing';
 }
+// 加单需要预付整班的精力。普通班收尾的吃饭、休息在下班时生效，之后才按课表睡觉。
+function shiftPreview(o,i){
+ const extra=i===0,group=!extra&&o.task[7]==='group',side=extra||group?{}:parseFx(o.task[7]);
+ const cost=jobs[o.id][2]+(extra?6:0),strain=extra?4:0,earn=o.base+(extra?6:0);
+ const energy=round(clamp(g.e-cost+(side.e||0))),stress=round(clamp(clamp(g.s+strain)+(side.s||0)));
+ const night=nightFx(g.plan.bed,0,stress);
+ return {cost,strain,earn,group,side,blocked:g.e<cost,income:Math.min(999-g.c,earn),energy,stress,
+  rested:round(clamp(energy+night.e)),pressure:round(clamp(stress+night.s))};
+}
 function chooseOuting(i){
  const s=g.run,o=s.session;
  if(g.stage!=='outing'||!o||o.done)return;
  const {id,topic,task}=o;
  if(id<3){
   if(![0,1].includes(i))return;
-  const extra=i===0?6:0,earn=o.base+extra;
-  const old=g.c;pay(earn,jobs[id][0]);s.fromWork+=g.c-old;s.profits+=g.c-old;
-  s.job[id]++;apply({e:-jobs[id][2]-(i===0?6:0),s:i===0?4:0,['a'+[0,4,2][id]]:2});
-  if(i){if(task[7]==='group')groupChange(5,5);else apply(task[7],topic);}
-  o.result=task[i?6:3];o.effect='实收 '+(g.c-old)+' 元 · '+jobs[id][4]+' +2 · '+(i?task[5]:'额外精力 −6，压力 +4')+' · 第 '+s.job[id]+' 班';
+  const plan=shiftPreview(o,i);
+  if(plan.blocked)return;
+  const old=g.c;pay(plan.earn,jobs[id][0]);s.fromWork+=g.c-old;s.profits+=g.c-old;
+  s.job[id]++;
+  const changes=apply({e:-plan.cost,s:plan.strain,['a'+[0,4,2][id]]:2});
+  let more;
+  if(plan.group){
+   const {voice,mutual}=g.room;groupChange(5,5);
+   more='发言 +'+(g.room.voice-voice)+'，互助 +'+(g.room.mutual-mutual);
+  }else more=apply(plan.side,topic);
+  o.result=task[i?6:3];o.effect=['实收 '+(g.c-old)+' 元',changes,more,'第 '+s.job[id]+' 班'].filter(Boolean).join(' · ');
   if(g.home.account===0)familyChange(2,-2,'工资进了自己的零钱包。');
  }else{
   if(![0,1,2].includes(i))return;

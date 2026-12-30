@@ -56,7 +56,7 @@ teenNotes.forEach(([title,body,obj,k,label,note],i)=>corner('nature'+i,'hallway 
  '第二学年 · 下课铃前',i===1?2:0,title,body,obj,k,label,note,'先去食堂占个座','一块没坐过的窗边。今天的排骨分量刚好。',{heart:1},{heart:2,study:1}));
 corner('spare','hallway tradeTest',x=>x.qi>=2&&!x.flags.gap,'第二学年 · 小齐的消息',7,'一条不顺路的路线',
  '小齐发来另一条回家路，绕一条街。你问他为什么。「那家豆花今天最后一天。我要两份。」','豆花票',1,
- '跟他分一份甜的，再分一份咸的','老板收起了点单夹，问你们上哪儿念书。小齐说完你那所，才说自己的。','给老板的留言簿写一句','末尾留了一行。小齐拿过去补了个大大的感叹号。',{qi:2},{heart:2,qi:1});
+ '跟他分一份甜的，再分一份咸的','老板收起了点单夹，问你们往哪边走。小齐说完你的那班车，才想起自己那班已经开了。','给老板的留言簿写一句','末尾留了一行。小齐拿过去补了个大大的感叹号。',{qi:2},{heart:2,qi:1});
 corner('credit','hallway tradeTest',x=>x.family[2]===0||x.home<5,'第二学年 · 班费本',7,'班费本末尾的小字',
  '班里要统一订相册，生活委员在本子最底下写了一行小字。「也可以用印好的那一张交换。」','零钱袋',3,
  '去复印店帮着拼版','五个人挤一个凳子挑照片，最后老板多洗了一张。工钱装进你的零钱袋。','只留一张大合照','谁也没有问原因。生活委员把相片放进了硬壳文件夹。',{cash:12},{home:1,heart:1});
@@ -106,9 +106,12 @@ corner('stamp','applyJob',all,'面试季 · 快印店',28,'最后一枚硬币',
  '你在门口翻遍所有口袋，店员把找回来的硬币夹在第一页。「别慌，原件还在机器里。」','回形针',0,
  '按页码重新夹好','还没到门口，你听见后面那个人也在说，「哎，我的原件呢？」','帮下一位扶住门','他腾出一只手，把歪了的领子给你指了指。',{work:1},{heart:2});
 const interruptions={reunion:.8,dinner:.65,hallway:1,tradeTest:1,store:.8,field:.8,defence:1,applyJob:.72};
+function detourOptions(x,dest){
+ if(x.at==='detour'||!byTime[dest]||dest==='field'&&!x.flags.direct)return [];
+ return byTime[dest].filter(id=>corners[id].test(x));
+}
 function detour(x,dest){
- if(x.at==='detour'||!byTime[dest]||dest==='field'&&!x.flags.direct)return false;
- const options=byTime[dest].filter(id=>corners[id].test(x));
+ const options=detourOptions(x,dest);
  if(!options.length||rand()>=interruptions[dest])return false;
  // 对只在特定经历下出现的插曲给予更高权重，避免通用片段挤掉回信。
  const bag=options.flatMap(id=>corners[id].test===all?[id]:[id,id,id]);
@@ -129,6 +132,6 @@ station('detour',0,'课本以外',24,'路上遇见',x=>{
 });
 const pocketPlans=['mock','campus','degree','fieldPlan','seasons','applyJob','faculty','service'];
 function canClip(x,z){return !!(x.ticket&&z.kind==='plan'&&pocketPlans.includes(z.id));}
-function clipCost(x){
- return {set:{ticket:null},xp:x.ticket.k,flag:{lastTicket:x.ticket.gift},item:'用过的夹页 · '+x.ticket.gift};
+function clipCost(x,asCard=false){
+ return {set:{ticket:null},xp:asCard?null:x.ticket.k,heart:asCard||lifeGift(x,2)?0:-1,flag:{lastTicket:x.ticket.gift},item:'用过的夹页 · '+x.ticket.gift};
 }

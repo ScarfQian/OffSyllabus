@@ -33,11 +33,11 @@ function practice(n=0){
  const body=done?`<div class="trialWin"><div>${view(40)}</div><h3>你们赶上了同一班车。</h3>
  <p>小满从书包里摸出一包饼干，掰开一块。大一点的半块塞进了你手里。</p>
  <p>先选目标，再出牌。换目标、撤一张都可以。高三的牌左上角是消耗的时段，最下方写着能帮上什么忙。</p>
- <div class="foot">${b('practice','再练一次','quiet')}<div class="pair">${close}</div></div></div>`:
+ <div class="foot">${b('inkTry','自由练牌 · 换一种打法','quiet')}<div class="pair">${close}</div></div></div>`:
  `<div class="trialTalk">${portrait(0)}<div><small>小满陪你练　·　${n+1} / 6</small><h3>${title}</h3><p>${hint}</p></div></div>
  <div class="trialTasks">${rows}</div><div class="trialHand">${hand}</div>
  <div class="trialFeet">${button('practiceBack',n,'上一步','quiet',!n)}<span>还可出 ${3-x.picks.length} 张</span>${press('finish',0,'收工　→','gold')}</div>`;
- popup('新手教学　·　放学路上',`<section class="practiceBoard">${body}<div class="trialNote">不占日记，不影响进度。${b('close',done?'关闭练习':'跳过教学','link')}</div></section>`,'trialModal');
+ popup('新手教学　·　放学路上',`<section class="practiceBoard">${body}<div class="trialNote">不占日记，不影响进度。${done?b('practice','再练一次','link'):b('inkTry','自由练牌','link')}${b('close',done?'关闭练习':'跳过教学','link')}</div></section>`,'trialModal');
  modal.querySelector('.coachAim,.trialWin .gold')?.focus({preventScroll:true});
 }
 function handlePractice(a,i){
@@ -73,7 +73,12 @@ function toggleCoach(on){
 const pointTo=(action,i)=>'[data-a="'+action+'"]'+(i==null?'':'[data-i="'+i+'"]')+':enabled';
 const noteFor=(title,hint,action,i)=>({title,hint,aim:action?pointTo(action,i):''});
 function longBoardHint(x,z){
- const p=x.picks,{done,progress}=boardScore(x,z),to=x.target,t=z.targets[to];
+ const p=x.picks,{done,progress,used}=boardScore(x,z),to=x.target,t=z.targets[to];
+ if(x.transferStep==null&&spareStep(x,z,progress)>=0)return noteFor('创意 · 多出一步','点借步，把别处多出来的 1 步挪过来。不用出牌。','ride-shift');
+ const zero=x.hand.findIndex((c,i)=>canDeal(x,z,i)&&costOfCard(x,i,p.length)===0);
+ if(!turnsLeft(x,z,p)&&zero>=0&&!done.every(Boolean))return noteFor('还可打免费牌','先点一件没完成的事，再用带「免」字的牌。','ride-deal',zero);
+ if(x.inkChoice==null&&(!turnsLeft(x,z,p)||done.every(Boolean))&&practiseOptions(x,used).kinds.length>1)
+  return noteFor('这次练哪一门','收工旁能切换要记下的配合。只练一门，想好了就收工。','ride-studySuit');
  if(!turnsLeft(x,z,p)||done.every(Boolean))return noteFor('收工','目标不用全做完。满意就收工，想重排可先撤一张。','ride-bank');
  if(done[to])return noteFor('换目标','「'+t.label+'」已完成。点另一件还没完成的事，再出牌。','ride-focus',done.indexOf(false));
  const cards=x.hand.map((card,i)=>({i,card})).filter(({i})=>!p.some(a=>a[0]===i));
@@ -83,10 +88,11 @@ function longBoardHint(x,z){
   const v=boardScore(x,z,p.concat([[i,to]])),n=v.lines.at(-1).n;
   return {i,n,card,score:Math.min(n,t.need-progress[to])*2+Number(card.k===2&&turnsLeft(x,z,p)>1)};
  });
- const trial=!p.length&&t.need-progress[to]>=3&&!to;
- const ideal=trial?options.find(m=>m.card.k===2):last&&last[1]===to&&x.hand[last[0]].k===2?options.find(m=>m.card.k===0):null;
+ const trial=z.tutorial&&!p.length&&t.need-progress[to]>=3&&!to;
+ const ink=options.find(o=>o.card.signature!=null&&o.n>=2);
+ const ideal=ink||(!z.tutorial?null:trial?options.find(m=>m.card.k===2):last&&last[1]===to&&x.hand[last[0]].k===2?options.find(m=>m.card.k===0):null);
  const {i,n,card}=ideal||options.sort((a,b)=>b.score-a.score)[0];
- return noteFor(p.length?'看牌角':'先选目标','正在做「'+t.label+'」。试试「'+(card.gift||suitWord[card.k])+'」+'+n+' 格'+(card.k===2?'，下一张还能多走一步。':'。点其他目标也能换过去。'),'ride-deal',i);
+ return noteFor(p.length?'看牌角':'先选目标','正在做「'+t.label+'」。试试「'+(card.title||card.gift||suitWord[card.k])+'」+'+n+' 格'+(card.k===2?'，下一张还能多走一步。':'。点其他目标也能换过去。'),'ride-deal',i);
 }
 function routeHint(){
  const x=g.life,z=sceneFor(x),p=x.picks;
@@ -97,8 +103,28 @@ function routeHint(){
  }
  if(z.kind==='clinic'||z.kind==='folio'||z.id==='termReturn')return termHint(x,z);
  switch(z.kind){
-  case 'gate':return p.length?noteFor('接着出','选一种办法帮他。两张牌连起来能省下 5 分钟。','ride-custom'):
-   noteFor('第一步','点亮着的「看路牌」。先把自己找着，再看谁需要帮忙。','ride-custom',0);
+  case 'proof':{
+   const d=z.desk,link=d.choices.find(c=>!c.lock&&!c.fee);
+   if(link)return noteFor('顺路办','现在能接「'+d.next+'」。点击同样开头的便签，不用另占一个晚上。','ride-custom',link.i);
+   if(!p.length)return noteFor('两晚返修','从左往右读便签。想用访谈就先核范围，想试讲就从公开材料开始。','ride-custom',x.flags.water?2:0);
+   if(d.left)return noteFor('还有一晚','可选别的事。也能撤下上一张，换个顺序。','ride-custom',d.choices.find(c=>!c.lock)?.i??7);
+   return noteFor('日程排好了','核对能带去答辩的材料。确认回信才会用去时间。','ride-custom',7);
+  }
+  case 'shiftReview':return noteFor('批一次草稿','先核上车和到站，再想想小刘能不能赶到。点一行，或认同原表。','ride-custom',p.length?5:undefined);
+  case 'examSheet':return noteFor('看一次原卷','选原答案或改选另一项，就能去下一科。原答案也可能出错，交卷后能翻看解析。','ride-custom');
+  case 'stop':{
+   if(!z.d)return noteFor('临时站','挑一张想试的纸。绿底的能免心气。选完能换，也可以给路人指路。','ride-custom');
+   if(z.d.ready)return noteFor('准备交给门房','再看一眼手里的结果。想换顺序可以撤一步。','ride-custom',60);
+   return noteFor(stopCrews[z.k][3],['点一张旧站牌，再点下面的新时间。','先答来电人问的第一件事，第二句补全。','点窗口看签收时间。已经关门就撤一步。','从校门起，走亮边的格子，路上要经过报刊亭。'][z.k],'ride-custom');
+  }
+  case 'windows':{
+   if(z.fixed)return noteFor('红旗挂好',p.length===1?'还能赶上最后一局。下楼看一看。':'来得及换一张画片。下楼看一看。','ride-custom',5);
+   if(p.length>=2)return {title:'风还没停',hint:'留在教室把窗都关好，或者赶去操场。周一记得回来看看。',aim:'.dutyFoot'};
+   const clue=z.look||p.includes(z.loose^1);
+   return noteFor('找风声',z.hint+'。'+(p.length?'还能看一扇，也可以决定留不留。':'点一扇窗，最多能检查两扇。'),'ride-custom',clue?z.loose:undefined);
+  }
+  case 'gate':return p.length?noteFor('接着出','再选另一张。两张牌合起来能省下 5 分钟。','ride-custom'):
+   noteFor('第一步','任选一张。试试「看路牌」，也可以先帮人。','ride-custom',0);
   case 'paper':return noteFor('翻一面',p.length?'再点一下，去站台验证。':'点卷子，看看背面画了什么。','ride-custom');
   case 'clock':return p.length===2?noteFor('比一比','两条路都在 16:40 上车。点下面的按钮回到站台。','ride-custom',2):
    noteFor('两条路','点'+(p.length?'另一条路':'任意一条路')+'，比较走路、等车各花了多久。','ride-custom',p.length?1-p[0]:undefined);
@@ -124,6 +150,7 @@ function routeHint(){
   case 'end':return null;
  }
  if(z.id==='waiting')return noteFor('自由选择','你有 5 分钟。看每行小字，决定花掉它，还是存给以后。没有标准答案。','ride-pick');
+ if(z.id==='inscribe')return noteFor('给常用牌加印记','两条分支都会带到工作后。留意下一桌上带红边的牌。','ride-pick');
  if(z.id==='depth')return noteFor('两种节奏','想尽快进入大学就走关键日子。想排课、打工、组牌，就展开百日。');
  if(z.id==='termReply'&&x.flags.firstPass)return noteFor('先看回信','通过了。下一步仍可以自己决定去留。','ride-pick');
  return null;
@@ -226,7 +253,7 @@ function showCoach(){
  const note=isCoached()&&(story?routeHint():schoolCoach());
  if(!note)return;
  const option=note.aim&&root.querySelector(note.aim);
- const group=option&&!note.aim.includes('data-i')&&option.closest('.rideOptions,.evopts,.paths,.planGrid,.officeWays,.firstHand,.majorGrid,.pinboard,.schoolweek,.draftLines,.tapeTrack,.meetchoices,.examrow');
+ const group=option&&!note.aim.includes('data-i')&&option.closest('.rideOptions,.evopts,.paths,.planGrid,.officeWays,.firstHand,.majorGrid,.pinboard,.schoolweek,.draftLines,.tapeTrack,.meetchoices,.examrow,.windowGrid,.dutyFoot,.stopRoles,.stopPieces,.examScrap .worksheet');
  const target=group||option;
  const box=document.createElement('aside');
  box.className='pathCoach';

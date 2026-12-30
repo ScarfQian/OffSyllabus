@@ -77,7 +77,12 @@ function fieldScene(x){
  const id=x.major<0?13:x.major;
  const [title,body]=assignment(x),kit=x.flags.treat;
  const equipment=[kit===0?'相机':kit===3?'录音笔':'',x.flags.pack?'旧书包':''].filter(Boolean);
- const tool=equipment.join('、');
+ const offer=x.flags.lineHelp?lineID(x):-1;
+ if(offer===0&&equipment.length<2)equipment.push('游然的匿名回执');
+ const tool=equipment.join('、'),due=offer===2?3:2;
+ // 提示只指向能带回去复核的材料。保留翻过的页，即使它最后没被圈入初稿。
+ const methods=[kit===0?'拍图':offer===1?'沈茵的速写':lifeGift(x,0)?'手绘':'',kit===3?'录制复述':lifeGift(x,1)?'口述':''];
+ const records=fieldNotes[id].map(([place,label,note],i)=>[place,label+(methods[i]?' · '+methods[i]:''),note]);
  // 只用入场时的种子排列，刷新、重读和查看旧书包不会重抽。
  const order=[0,1,2,3];let seed=x.chapterSeed;
  for(let i=3;i>0;i--){
@@ -85,7 +90,7 @@ function fieldScene(x){
   const j=seed%(i+1);[order[j],order[i]]=[order[i],order[j]];
  }
  const bonus=equipment.length,budget=2+bonus+Number(x.extra);
- return {kind:'field',title,body,tool,bonus,budget,order,linger:true,records:fieldNotes[id],
+ return {kind:'field',title,body:body+(methods.some(Boolean)?' 标了「'+methods.filter(Boolean).join('」「')+'」的地点，走过就能在交稿后远程复核。':''),tool,bonus,budget,due,order,linger:true,records,
   image:x.flags.direct?49:[4,42,45,27,28,25,36,27,48,6,1,41,51,49][id],
   on(i,s,z){
    const seen=s.picks,pair=s.circled;
@@ -94,15 +99,17 @@ function fieldScene(x){
     s.extra=true;return true;
    }
    if(i===5){
-    if(pair.length!==2)return false;
+    if(pair.length!==2||pair[0]===pair[1]||!pair.every(n=>seen.includes(n)))return false;
     const found=pair.every(n=>order[n]<2);
     const named=pair.map(n=>fieldNotes[id][order[n]][1]).join(' × ');
-    const early=seen.length===2;
+    const early=seen.length<=due;
     return chooseLife(z,answer(named,'','fix',
      (found?'两张纸叠在一起，一件原先被省略的事露了出来。'+assignment(s)[3]:'两份记录都是真的，可中间还是断了一截。交稿后，带你的人在空白处画了一个问号。')+
-     (early?' 赶在收件前交了初稿。':' 为了查清这件事，你错过了第一轮内推。'),
-     [{flag:{draft:true,trace:found,ontime:early},work:early?1:0,paper:found?1:0,craft:early?0:1,
-       xp:found?0:3,item:found?'夹在一起的两张底稿':'画着问号的初稿'},
+     (early?' 赶在收件前交了初稿。实习点留了一个内推面谈名额，限这届毕业用。':' 为了查清这件事，你错过了第一轮内推。'),
+     [{flag:{draft:true,trace:found,ontime:early,
+       fieldRecords:pair.map(n=>fieldNotes[id][order[n]][1]),fieldDesk:!!methods[0]&&seen.includes(order.indexOf(0)),fieldCall:!!methods[1]&&seen.includes(order.indexOf(1))},
+       work:early?1:0,paper:found?1:0,craft:early?0:1,
+       grow:found?0:3,xp:found?0:3,item:found?'夹在一起的两张底稿':'画着问号的初稿'},
       seen.length>2+bonus?{five:-1,spend:'多走访一处'}:{}]));
    }
    if(!order.includes(i))return false;

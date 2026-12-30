@@ -13,30 +13,33 @@ function toast(t){
 function save(){
  if(!g||mode!=='play'||slot<0)return;
  g.saved=Date.now();slots[slot]=g;
- try{localStorage.setItem(key+slot,JSON.stringify(g));}
+ try{localStorage.setItem(key+slot,JSON.stringify(g));keepTicket();}
  catch{if(persist)toast('浏览器不允许写入。进度仅在此窗口有效。');persist=false;}
 }
 function newest(){return slots.map(x=>x?.saved||0).reduce((a,t,i)=>t>(slots[a]?.saved||0)?i:a,0);}
 function slotLabel(s){return s.stage==='journey'?sceneFor(s.life).chapter:s.stage==='end'?'高三 · 离校':'高考百日 · 第 '+s.d+' 天';}
 function openSlot(i){
  startingJourney=false;
- g=slots[i];slot=i;mode='play';modal.close();save();render();
+ g=slots[i];ensureProfile(g.life||g);slot=i;mode='play';modal.close();save();render();
 }
 function newGame(i){
- slot=i;
+ if(startingJourney===true)return registerChild(i);
  if(startingJourney){
-  if(startingJourney===true)beginJourney();else rideAgain(startingJourney);
+  slot=i;rideAgain(startingJourney);
   startingJourney=false;modal.close();mode='play';save();render();return;
  }
  const seed=replayPending?.seed??((Date.now()^Math.floor(Math.random()*1e9))>>>0);
  const offer=[seed%8,8+Math.floor(seed/100)%8,16+Math.floor(seed/10000)%8];
  setupData={known:pastChoices(),temper:seed%5,way:0,wish:Math.floor(seed/10)%4,keeps:-1,family:familyDraw(seed),draws:1,combo:0,dorm:false,name:'江禾',goal:550,seed,mem:0,offer,trait:offer[0]};
  if(replayPending)Object.assign(setupData,replayPending);
- replayPending=null;mode='family';modal.close();render();
+ const same=!!replayPending;
+ replayPending=null;
+ if(!same)return registerSchool(i);
+ slot=i;mode='family';modal.close();render();
 }
 function setupValues(){
  if(mode!=='setup'||!$('player'))return;
- Object.assign(setupData,{combo:+$('combo').value,dorm:!!+$('dorm').value,name:$('player').value.trim().slice(0,8)||'江禾',goal:Math.round(clamp(+$('goal').value||550,640,200))});
+ Object.assign(setupData,{combo:+$('combo').value,dorm:!!+$('dorm').value,name:roleName($('player').value),goal:Math.round(clamp(+$('goal').value||550,640,200))});
 }
 function popup(title,html,cls='',keep=false){
  const top=keep?modal.scrollTop:0;
@@ -123,13 +126,17 @@ function dayBrief(d){
 }
 function menu(){
  popup('放下书包',`<p>${slot<0?'正在临时试演，回首页后不保留进度。':persist?'已存到本机第 '+(slot+1)+' 本日记。':'仅当前窗口保留进度。'}　${esc(g.name)} · ${slotLabel(g)}</p>
- <div class="menurows">${b('close','接着玩','gold')}${b('practice','新手教学 · 练一手','quiet')}${b(isCoached()?'coachOff':'coachOn',isCoached()?'收起沿途引导':'打开沿途引导','quiet')}${b('help','玩法与按键','quiet')}${b('life','人生地图','quiet')}${b('screen','切换全屏','quiet')}${b('saves','其他存档','quiet')}${b('front','返回首页','quiet')}</div>`,'compact');
+ <div class="menurows">${b('close','接着玩','gold')}${b('roleDetails','人物成长 · 改名','quiet')}${b('practice','新手教学 · 练一手','quiet')}${b('inkTry','自由练牌 · 四种打法','quiet')}${b(isCoached()?'coachOff':'coachOn',isCoached()?'收起沿途引导':'打开沿途引导','quiet')}${b('help','玩法与按键','quiet')}${b('life','人生地图','quiet')}${b('screen','切换全屏','quiet')}${b('saves','其他存档','quiet')}${b('front','返回首页','quiet')}</div>`,'compact');
 }
 function download(record=keepsake(),filename='这题不考-毕业纪念册.json'){
  const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.download=filename;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 function act(a,i){
+ if(a==='tickets')return showTickets();
+ if(a==='roleSchool')return registerSchool();
+ if(a.startsWith('ink'))return inkTrialAction(a,i);
+ if(a.startsWith('role')||a==='ride-accept'||a==='ride-refresh')return pupilAction(a.replace('ride-',''),i);
  if(a==='practice'||a==='practiceBack'||a==='practiceStep')return handlePractice(a,i);
  if(a==='coachOff'||a==='coachOn')return toggleCoach(a==='coachOn');
  if(a==='coachAim')return pointAtCoach();
@@ -143,7 +150,7 @@ function act(a,i){
    const free=slots.indexOf(null);
    return free<0?saves(true):newGame(free);
   }
-  case 'journey':case 'again':case 'new':{startingJourney=a==='journey';replayPending=a==='again'?{method:g.method.id,known:g.run.known,seed:g.origin,family:[g.home.house,g.home.style,g.home.account],draws:g.run.draws,name:g.name,combo:g.combo,dorm:g.dorm,trait:g.traits[0],mem:g.mem,goal:g.goal,wish:g.run.wish,temper:g.run.temper,way:g.run.way,keeps:g.run.keeps}:null;const free=slots.indexOf(null);if(free<0)return saves(true);return newGame(free);}
+  case 'journey':case 'again':case 'new':{startingJourney=a==='journey';replayPending=a==='again'?{profile:startProfile(ensureProfile(g.life||g)),method:g.method.id,known:g.run.known,seed:g.origin,family:[g.home.house,g.home.style,g.home.account],draws:g.run.draws,name:g.name,combo:g.combo,dorm:g.dorm,trait:g.traits[0],mem:g.mem,goal:g.goal,wish:g.run.wish,temper:g.run.temper,way:g.run.way,keeps:g.run.keeps}:null;const free=slots.indexOf(null);if(free<0)return saves(true);return newGame(free);}
   case 'graduate':fromHundred();break;
   case 'front':startingJourney=false;replayPending=null;modal.close();mode='front';return render();
   case 'reroll':{
@@ -205,7 +212,7 @@ function act(a,i){
   case 'help':return help();
   case 'life':return life();
   case 'menu':return menu();
-  case 'close':startingJourney=false;replayPending=null;modal.close();if(mode==='play')render();return;
+  case 'close':pupilDraft=null;startingJourney=false;replayPending=null;modal.close();if(mode==='play')render();return;
   case 'store':toggleCard(i);save();return book('deck',true);
   case 'day':$('dayNote').innerHTML=dayBrief(i);return;
   case 'quiz':return practicePopup();
@@ -243,6 +250,7 @@ function act(a,i){
   case 'fork':fork(i);break;
   case 'meetOnly':visit(i);if(g.stage==='hand'){g.stage='night';sleep(g.plan.bed);}break;
   case 'visit':visit(i);break;
+  case 'schoolMove':schoolMove(i);break;
   case 'play':play(i);break;
   case 'redraw':redraw();break;
   case 'subject':g.sel=i;save();if(modal.open)return book('journal',true);break;
@@ -292,9 +300,10 @@ $('wind').innerHTML=Array.from({length:15},(_,i)=>`<i style="left:${i*7}%;animat
 // 仓库里的直达链接只打开入口，选定前情前不建档。刷新仍回普通首页。
 function landOnChapter(){
  const hash=location.hash;
- if(mode!=='front'||!['#lesson','#teacher','#career'].includes(hash))return;
+ if(mode!=='front'||!['#lesson','#teacher','#career','#cards'].includes(hash))return;
  try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{/* 部分本机文件窗口不允许改地址。 */}
  if(hash==='#lesson')practice();
+ else if(hash==='#cards')inkTrialAction('inkTry',0);
  else openTerm(hash==='#career'?'careerIntro':'termIntro');
 }
 window.addEventListener('hashchange',landOnChapter);

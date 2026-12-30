@@ -9,6 +9,9 @@ function station(id,part,time,image,title,build){
 function sceneFor(x){
  const {id,part,time,image,title,build}=stations[x.at];
  const z={id,part,time,image,title,chapter:stops[part],kind:'scene',...build(x)};
+ if(!mainRoad(x)&&z.part===4)z.chapter='职校毕业季';
+ if(z.part===5&&x.flags.direct)z.chapter='班组实习';
+ useDay(x,z);
  if(canClip(x,z)&&x.extra)z.limit++;
  return z;
 }
@@ -23,7 +26,8 @@ const suitIcon=[5,7,21,0];
 const suitWord=['再核一遍','搭一把手','喘口气','换个画法'];
 const suitHelp=['接着处理同一件事，多做1步','熟人来帮忙，第一次多做1步','让紧跟着的牌多做1步','换个目标，上一件事也多做1步'];
 const skillEnds=['替你改完','我来接手','再赶一趟','替你选好'];
-const grown=(x,k)=>1+Number(x.uses[k]>=2)+Number(x.uses[k]>=5);
+// 1.1 旧日记没有配合计数，保留原有等级。
+const grown=(x,k)=>1+Number(x.uses[k]>=2)+Number(x.uses[k]>=5&&(!x.honed||x.honed[k]>=2));
 const familiar=x=>maxIx(x.uses);
 const knows=(x,thing)=>x.items.includes(thing);
 const mainRoad=x=>x.route!=='trade';
@@ -32,9 +36,9 @@ const bondName={man:'小满',qi:'小齐',bei:'陆小北',min:'梁敏',lin:'林�
 function newChild(seed,family=familyDraw(seed)){
  const [h,s,budget]=family;
  const temper=seed%5,style=matchOf[temper];
- const x={at:'gate',origin:seed,chapterSeed:seed,family,temper,style,story:[],items:[],hand:[],picks:[],flags:{},pages:[],
+ const x={at:'gate',profile:drawProfile(seed),origin:seed,chapterSeed:seed,family,temper,style,story:[],items:[],hand:[],picks:[],flags:{},pages:[],
   heart:7,home:Math.round(atmospheres[s][2]/10),cash:budgets[budget][2],study:1,craft:0,paper:0,work:0,
-  man:1,bei:0,qi:0,min:0,lin:0,zhou:0,yao:0,uses:[0,0,0,0],five:0,spent:[],echo:null,guide:true,
+  man:1,bei:0,qi:0,min:0,lin:0,zhou:0,yao:0,uses:[0,0,0,0],honed:[0,0,0,0],five:0,spent:[],echo:null,guide:true,
   major:-1,combo:0,route:'regular',dorm:false,target:0,extra:false,words:''};
  x.uses[style]=1;
  return x;
@@ -46,17 +50,18 @@ function beginJourney(seed=((Date.now()^Math.floor(Math.random()*1e9))>>>0),name
 function secondTicket(x){
  const paths={};
  for(const row of x.story)if(row.id!=='detour'&&row.id!=='writeBack')paths[row.id]=row.label;
- return {seed:x.origin,name:g.name,temper:x.temper,guide:x.guide,job:x.job,paths};
+ return {seed:x.origin,name:g.name,profile:startProfile(x.profile||drawProfile(x.origin)),temper:x.temper,guide:x.guide,job:x.job,paths};
 }
 function rideAgain(old){
  beginJourney(old.seed,old.name);
  resetChild(old.name,old.temper,false);
+ if(old.profile)g.life.profile=startProfile(old.profile);
  g.life.guide=old.guide;g.life.previous={job:old.job,paths:old.paths};
 }
 function resetChild(name,temper,reroll){
  const x=g.life;
  if(x.at!=='gate'||x.picks.length)return;
- g.name=(name||'').trim().slice(0,8)||'江禾';
+ g.name=roleName(name);
  if(reroll){
   let seed=g.seed;
   do{seed=(Math.imul(1664525,seed)+1013904223)>>>0;}while(familyDraw(seed).join()===x.family.join());
@@ -78,6 +83,16 @@ function applyLife(x,fx={},changes=[]){
    for(const obj of [value].flat())if(!knows(x,obj)){x.items.push(obj);changes.push('收好「'+obj+'」');}
    continue;
   }
+  if(key==='learn'){ensureProfile(x).trained.push(value);continue;}
+  if(key==='grow'){trainGift(x,value,changes);continue;}
+  if(key==='honed'){
+   if(x.honed)for(const id of value){
+    if(x.honed[id]>=2)continue;
+    const was=grown(x,id);x.honed[id]++;
+    changes.push(skillNames[id]+'配合 '+x.honed[id]+'/2'+(grown(x,id)>was?' · 升至 3 级':''));
+   }
+   continue;
+  }
   if(key==='xp'){
    for(const id of [value].flat()){
     const last=grown(x,id);x.uses[id]++;
@@ -89,12 +104,12 @@ function applyLife(x,fx={},changes=[]){
   if(!name)throw Error('长篇事件未知效果 '+key);
   const old=x[key];x[key]=clamp(old+value,limit[key]??9999,0);
   const n=x[key]-old;
-  if(n)changes.push((key==='cash'?name+' ¥':name+' ')+(n>0?'+':'')+n);
+  if(n)changes.push(key==='cash'?(n>0?'收到':'花去')+' ¥'+Math.abs(n)+' · 还剩 ¥'+x.cash:name+' '+(n>0?'+':'')+n);
  }
  return changes;
 }
 function arrive(x,dest){
- x.at=dest;x.target=0;x.picks=[];x.extra=false;x.flipped=false;x.hand=[];x.circled=[];x.objection='';
+ x.at=dest;x.inkChoice=null;x.transferStep=null;x.target=0;x.picks=[];x.extra=false;x.flipped=false;x.hand=[];x.circled=[];x.objection='';
  x.chapterSeed=Math.floor(rand()*4294967296);
  const scene=sceneFor(x);
  if(scene.kind==='table')x.hand=dealMoves(x,scene);
@@ -118,6 +133,9 @@ function advanceJourney(dest){
  const x=g.life;x.pause=null;
  if(dest==='homecoming'&&x.returnTerm)return backToEpilogue(x);
  if(dest==='hundred')return intoHundred(x);
+ const next=routeVisit(x,dest);
+ if(next==='lateSeat')x.flags.lineDest=dest;
+ dest=next;
  if(!detour(x,dest))arrive(x,dest);
 }
 // 课表、招募、求职、证据取舍等共用带冲突的时段选择器，具体后果由各场景决定。
@@ -145,11 +163,21 @@ function dealMoves(x,z){
  if(x.temper===0||x.home>=7)base.push(Math.floor(rand()*4));
  const gift=z.gift;
  const hand=base.map(k=>({k}));
+ const stamp=cardStamp(x);
+ if(stamp)hand[4]=stamp;
+ if(x.flags.stopWorked&&['hallway','tradeTest'].includes(z.id)){
+  const k=x.flags.stopDuty;
+  hand[5]={k,gift:stopCrews[k][2]};
+ }
  if(gift)hand.push(gift);
+ if(x.flags.lineWork>0&&(z.id==='teamJob'||z.id==='motorCoach'||z.id==='transitCoach'||z.id==='firstTeam'))hand.push({k:partnerSkills[lineID(x)],gift:lineOf(x)[1]+'的便签'});
  if(x.ticket)hand.push(x.ticket);
  return hand;
 }
-function turnCost(x,p){return p.filter(([id])=>!(x.hand[id].once&&x.hand[id].k===2)).length;}
+function turnCost(x,p){return p.reduce((n,[id],i)=>n+costOfCard(x,id,i),0);}
+function timePinned(x,p){
+ return p.some(([id])=>x.hand[id].k===2&&x.hand[id].signature===1);
+}
 function turnsLeft(x,z,p=[]){return z.turns+Number(x.extra)-turnCost(x,p);}
 function boardScore(x,z,p=x.picks){
  const progress=counts(z.targets.length),used=[],lines=[];
@@ -167,16 +195,24 @@ function boardScore(x,z,p=x.picks){
   }else if(card.gift){n++;added.push(card.gift);}
   if(prev?.k===2){n++;added.push('蓄力');}
   if(k===0&&prev?.to===to){n++;added.push('核对');}
-  if(k===1&&person&&x[person]>=2&&!bonds.includes(person)){
-   n++;bonds.push(person);added.push(person==='home'?'家里帮忙':bondName[person]+'接力');
+  const help=k===1&&(person&&x[person]>=2&&!bonds.includes(person)?person:card.signature!=null&&partnerAtTable(x)?'partner':'');
+  if(help){
+   n++;bonds.push(help);added.push(help==='home'?'家里帮忙':(help==='partner'?partnerAtTable(x):bondName[help])+'接力');
   }
   if(k===3&&prev&&prev.to!==to){
    progress[prev.to]++;added.push('上一件 +1');
   }
   if(grown(x,k)>=2&&!used.some(c=>c.k===k)&&k===x.style){n++;added.push('拿手');}
-  if(grown(x,k)===3&&prev&&prev.k!==k&&k!==x.style){n++;added.push('熟练');}
-  if(added.some(t=>['蓄力','核对','上一件 +1'].includes(t)||t.endsWith('接力')||t==='家里帮忙'))combos.push(id);
-  used.push({id,k,to});progress[to]+=n;
+  const link=k===0&&prev?.to===to||k===1&&help||k===2&&prev&&prev.k!==2||k===3&&prev&&prev.to!==to;
+  if((k===x.style||card.backup)&&grown(x,k)===3&&link&&!used.some(u=>u.expert)){n++;added.push('精通');}
+  const extra=stampMove(x,z,card,used,to,progress,help,added);
+  n+=extra;
+  if(k===0&&card.signature===0&&extra)n=passCorrection(z,to,progress,n,added);
+  // 蓄力如果没有打出下一张，就只在当张确实触发精通或冲刺时记为配合。
+  const release=k===2&&(added.includes('精通')||extra>0);
+  if(release||added.some(t=>['蓄力','核对','上一件 +1'].includes(t)||t.endsWith('接力')||t==='家里帮忙'))combos.push(id);
+  used.push({id,k,to,skillLink:k===2?release:!!link,expert:added.includes('精通')});progress[to]+=n;
+  if(x.transferStep&&x.transferStep[2]===used.length){const [from,dest]=x.transferStep;progress[from]--;progress[dest]++;added.push('创意 · 转给'+z.targets[dest].label+' 1 步');}
   lines.push({to,n,added});
  }
  const done=z.targets.map((t,i)=>progress[i]>=t.need);
@@ -186,8 +222,10 @@ function finishBoard(x,z){
  const info=boardScore(x,z);
  const {done,used,combos}=info;
  const paid=turnCost(x,x.picks)>z.turns;
- const fx=[paid?{five:-1,spend:z.targets[used.at(-1).to].label}:null,{xp:used.map(c=>c.k)}].filter(Boolean);
- if(used.some(c=>x.hand[c.id].once))fx.push(clipCost(x));
+ const study=playLesson(x,z,info);
+ const fx=[paid?{five:-1,spend:z.targets[used.at(-1).to].label}:null,skillsPractised(x,used),study].filter(Boolean);
+ if(info.lines.some(row=>row.added.some(t=>t.includes('冲刺 +3'))))fx.push({heart:-1});
+ if(used.some(c=>x.hand[c.id].once))fx.push(clipCost(x,true));
  if(combos.length&&!paid)fx.push({five:1});
  z.targets.forEach((t,i)=>fx.push(done[i]?t.fx:t.miss));
  const result=z.finish(done,info,x);
@@ -203,8 +241,9 @@ function travel(action,i){
  }
  switch(action){
   case 'pick':return chooseLife(z,z.answers?.[i]);
-  case 'clear':x.picks=[];x.extra=false;x.target=0;return true;
-  case 'undo':if(p.length){p.pop();return true;}return false;
+  case 'shift':case 'refile':case 'studySuit':case 'backup':return boardAction(action,x,z);
+  case 'clear':x.inkChoice=null;x.transferStep=null;x.picks=[];x.extra=false;x.target=0;return true;
+  case 'undo':if(p.length){p.pop();if(z.kind==='table'&&x.inkChoice!=null&&!practiseOptions(x,boardScore(x,z).used).kinds.includes(x.inkChoice))x.inkChoice=null;if(x.transferStep?.[2]>p.length)x.transferStep=null;return true;}return false;
   case 'mark':
    if(z.kind!=='plan'||!z.items[i])return false;
    if(p.includes(i))x.picks=p.filter(n=>n!==i);
@@ -224,11 +263,11 @@ function travel(action,i){
    if(z.kind!=='table'||!z.targets[i])return false;
    x.target=i;return true;
   case 'deal':{
-   if(z.kind!=='table'||!x.hand[i]||turnsLeft(x,z,p)<=0||p.some(a=>a[0]===i))return false;
+   if(!canDeal(x,z,i,p))return false;
    p.push([i,x.target]);return true;
   }
   case 'extra':
-   if(z.kind!=='table'||!x.five||turnCost(x,p)>z.turns)return false;
+   if(z.kind!=='table'||!x.five||turnCost(x,p)>z.turns||timePinned(x,p))return false;
    x.extra=!x.extra;return true;
   case 'bank':
    if(z.kind!=='table'||!p.length)return false;

@@ -45,8 +45,16 @@ const run=()=>{
       const id=(n+g.week)%6;reserveOuting(canGo(id)?3:id,g.week%6);
      }
      confirmPlan();break;}
-    case 'outing':
-     if(s.session.done)finishOuting();else chooseOuting((s.session.id<3?n%2:(n+g.week)%3));break;
+    case 'outing':{
+     const o=s.session;
+     if(o.done)finishOuting();
+     else if(o.id>=3)chooseOuting((n+g.week)%3);
+     else{
+      const pick=n%2||shiftPreview(o,0).blocked?1:0,plan=shiftPreview(o,pick),cash=g.c;
+      chooseOuting(pick);
+      check(o.done&&g.c-cash===plan.income&&g.e===plan.energy&&g.s===plan.stress,'兼职预览与实收不符');
+     }
+     break;}
     case 'place':{
      if(mode===0){autoTurn();break;}
      if(mode===4&&g.week<15&&g.week%2===0&&!canGo(0)&&reserveOuting(0,0))break;
@@ -190,5 +198,5 @@ const run=()=>{
  check(buyGood(2)&&!buyGood(2)&&g.run.fromWork===2&&g.c===total-amount&&g.run.paidByWork,'心愿实际付款');
  console.log('工钱与普通零钱结算通过');
 };
-const code=['catalog.js','events.js','life.js','paths.js','classroom.js','neighborhood.js','calendar.js','chalk.js','dispatches.js','spring.js','street.js','methods.js','table.js'].map(n=>fs.readFileSync(__dirname+'/'+n,'utf8')).join('\n');
+const code=require('./build.cjs').core.map(n=>fs.readFileSync(__dirname+'/'+n+'.js','utf8')).join('\n');
 new Function(code+'\n('+run.toString()+')()')();
