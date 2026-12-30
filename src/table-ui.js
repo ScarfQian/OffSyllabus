@@ -85,7 +85,7 @@ function pairedExam(){
  backdrop(13);
  const x=g.exam,focus=focusBudget();
  return `<section class="sheet testdesk">${head('河岸中学　/　'+(g.d===100?'最后一场':'校内练习'),exams[g.d]+'，把时间留在哪一科？',pill('每天 '+focus+' 点专注'))}
- <p>每行两科共享专注。点一科集中突破，再点取消。${focus===1?'今天只够照顾一科。':'不选就两科都逐行核对。'}优先回想做成的事，再用练过的专题。</p>
+ <p>每行两科共享专注。点一科集中突破，再点取消。${focus===1?'每行只够核对一科。':focus===2?'偏重一科，另一科只保基础。留空就两科都核对。':'不选就两科都逐行核对。'}优先回想做成的事，再用练过的专题。</p>
  ${[0,1,2].map(row=>`<div class="examrow"><div><b>第 ${row+1} 天</b><small>${x.picks[row]===-1?(focus===1?'保基础':'平分'):'偏重'+g.sub[examOrder[x.picks[row]]]}</small></div>${[row*2,row*2+1].map(k=>{
    const s=examOrder[k],opts=examCards(k),t=examTactic(k),better=opts[3][5]?opts[2]:opts[3];
    return button('prioritize',k,`<strong>${g.sub[s]}</strong>　${opts[t][0]}<small>掌握 ${g.k[s]}　稳定 ${g.r[s]}　·　${focus===1?'保基础或核对':t===1?'可选 · '+better[1].replace('用练过的专题找突破口','已有专题'):better[1]}</small>`,'examfocus '+(x.picks[row]===k?'aimed':''));

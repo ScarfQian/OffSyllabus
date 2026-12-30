@@ -276,7 +276,7 @@ details.prevNote>summary{cursor:pointer;font-weight:700;min-height:24px}details.
  .firstCard strong{font-size:13px}.firstCard small{font-size:11px}.firstCard>span{font-size:11px;padding-top:2px}
  .tutorialNow{font-size:12px;gap:7px;line-height:1.4;margin-bottom:11px}.tutorialNow b{padding:3px 6px}
  .afterRide>p{font-size:17px}.afterBottom{gap:12px;margin-top:12px}
- .afterBottom .gold{margin-left:auto}
+ .afterBottom .gold{margin-left:auto;max-width:100%;white-space:normal;text-wrap:balance;padding-inline:14px;font-size:14px}
  .echo{flex-direction:column;align-items:flex-start;font-size:14px;line-height:1.45;padding:11px 15px;gap:5px}
  .echo small{max-width:none;font-size:11px}
  .answerBtn,.walk{padding:10px 11px;gap:9px;min-height:55px}.answerBtn strong,.planTile strong{font-size:14px}.answerBtn em{font-size:14px}

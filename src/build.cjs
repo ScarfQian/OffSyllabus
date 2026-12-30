@@ -14,10 +14,10 @@ for(const n of ['01-从入学到选科','03-从大学到第一届学生']){
  }
 }
 if(chapters.length!==125)throw Error('设计事件数量不符 '+chapters.length);
-const images=['cover','days','campus','items','faces','homes','street','river','ages','city','memory','work'];
-const styles=['style','home','spring','table','journey'];
+const images=['cover','days','campus','items','faces','homes','street','river','ages','city','memory','work','term','faculty'];
+const styles=['style','home','spring','table','journey','notebook','faculty'];
 const core=['catalog','events','life','paths','classroom','neighborhood','calendar','chalk','dispatches','spring','street','methods','table'];
-const modules=[...core,'journey','scenes','little','older','field','topics','lab','turns','views','neighborhood-ui','chalk-ui','spring-ui','street-ui','table-ui','journey-ui','main'];
+const modules=[...core,'journey','scenes','little','older','field','topics','lab','term','faculty','turns','views','neighborhood-ui','chalk-ui','spring-ui','street-ui','table-ui','journey-ui','lesson','term-ui','faculty-ui','main'];
 const inline=(name,type)=>'data:'+type+';base64,'+read('../art/'+name,'base64');
 function build(offline){
  const art=(name,type)=>offline?inline(name,type):'art/'+name;

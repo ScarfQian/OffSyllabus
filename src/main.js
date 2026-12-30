@@ -11,7 +11,7 @@ function toast(t){
  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2700);
 }
 function save(){
- if(!g||mode!=='play')return;
+ if(!g||mode!=='play'||slot<0)return;
  g.saved=Date.now();slots[slot]=g;
  try{localStorage.setItem(key+slot,JSON.stringify(g));}
  catch{if(persist)toast('浏览器不允许写入。进度仅在此窗口有效。');persist=false;}
@@ -52,7 +52,8 @@ function saves(choose=false){
 }
 function help(){
  if(mode==='front'||(mode==='play'&&g.stage==='journey'))return travelGuide();
- popup('怎样走过这100天',`<div class="manual">
+ popup('怎样走过这100天',`<div class="manual">${b('practice','跟小满练一手','quiet')}
+ ${facultyRoad()}
  <h3>什么时候要我做决定？</h3><p>周初看看谁会来找你。回应眼前的人，余下的日子沿用你的课表。想自己挑故事、出门练牌或排班，可以先点「换条路」「排课」「打工」「补课」。之前答应的事撞在同一天，才会停下来二选一。加练日期会沿用，排课里可清空。</p>
  <h3>把一手牌用在眼前的事上</h3><p>理清顺序时按提示依次打牌。两头跑时先选帮谁，两边各有目标，做满哪边就拿到哪边的回报。赶车时每张牌会花掉不同的时间，超过倒计时就晚点。满4格可收手，满6格有额外回报。现场可以直接收工，也能在回应前选「只聊天」。故事照常继续。</p>
  <p>点顶栏的打法名看招式，可以指定一张常带的牌。练到二级后，每个现场首次打出留牌都能代替任意步骤。在两个不同的下午打成配合，周末选一次进阶。现场做成事情且打出配合，打成时练的那科可以在考试时回想起来。随后7天的普通课表会沿用你的打法，主攻与轮换复习都能多练。有人会因此来找你。家里信任达到45或做过家事，可以请家人帮忙。朋友信任达到4或一起做过事时，可以花5分钟请对方递给你一张不占时段的万能牌，失约要先解释。每场只能请一方帮忙。</p>
@@ -121,14 +122,18 @@ function dayBrief(d){
  return g.log.filter(x=>x[0]===d).map(([,n,t])=>`<p><b>${esc(n)}</b>　${esc(t)}</p>`).join('')||'<p>今天还没做决定。</p>';
 }
 function menu(){
- popup('放下书包',`<p>${persist?'已存到本机第 '+(slot+1)+' 本日记。':'仅当前窗口保留进度。'}　${esc(g.name)} · ${slotLabel(g)}</p>
- <div class="menurows">${b('close','接着玩','gold')}${b('help','玩法与按键','quiet')}${b('life','人生地图','quiet')}${b('screen','切换全屏','quiet')}${b('saves','其他存档','quiet')}${b('front','返回首页','quiet')}</div>`,'compact');
+ popup('放下书包',`<p>${slot<0?'正在临时试演，回首页后不保留进度。':persist?'已存到本机第 '+(slot+1)+' 本日记。':'仅当前窗口保留进度。'}　${esc(g.name)} · ${slotLabel(g)}</p>
+ <div class="menurows">${b('close','接着玩','gold')}${b('practice','新手教学 · 练一手','quiet')}${b(isCoached()?'coachOff':'coachOn',isCoached()?'收起沿途引导':'打开沿途引导','quiet')}${b('help','玩法与按键','quiet')}${b('life','人生地图','quiet')}${b('screen','切换全屏','quiet')}${b('saves','其他存档','quiet')}${b('front','返回首页','quiet')}</div>`,'compact');
 }
 function download(record=keepsake(),filename='这题不考-毕业纪念册.json'){
  const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.download=filename;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 function act(a,i){
+ if(a==='practice'||a==='practiceBack'||a==='practiceStep')return handlePractice(a,i);
+ if(a==='coachOff'||a==='coachOn')return toggleCoach(a==='coachOn');
+ if(a==='coachAim')return pointAtCoach();
+ if(a==='termIntro'||a==='termStart'||a==='oldTerm'||a==='careerIntro')return openTerm(a,i);
  if(a.startsWith('ride-'))return rideAction(a.slice(5),i);
  if(a in tabs){book(a);return;}
  switch(a){
@@ -241,7 +246,8 @@ function act(a,i){
   case 'play':play(i);break;
   case 'redraw':redraw();break;
   case 'subject':g.sel=i;save();if(modal.open)return book('journal',true);break;
-  case 'auto':autoTurn();break;
+  case 'auto':if(g.stage==='place'&&urgent())return popup('今天是赴约的最后一天','<p>照课表过会错过约定。要先去看看能赴约的地点吗？</p><div class="foot">'+b('skipDate','今天先不过去','quiet')+b('close','回去看看','gold')+'</div>','compact');autoTurn();break;
+  case 'skipDate':modal.close();if(g.stage==='place'&&urgent())autoTurn();break;
   case 'toNight':g.stage='night';break;
   case 'sleep':sleep(i);break;
   case 'draft':draft(i);break;
@@ -283,5 +289,15 @@ document.addEventListener('keydown',e=>{
 });
 modal.addEventListener('cancel',e=>{e.preventDefault();act('close',0);});
 $('wind').innerHTML=Array.from({length:15},(_,i)=>`<i style="left:${i*7}%;animation-delay:-${i*1.9}s;animation-duration:${10+i%6*3}s"></i>`).join('');
+// 仓库里的直达链接只打开入口，选定前情前不建档。刷新仍回普通首页。
+function landOnChapter(){
+ const hash=location.hash;
+ if(mode!=='front'||!['#lesson','#teacher','#career'].includes(hash))return;
+ try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{/* 部分本机文件窗口不允许改地址。 */}
+ if(hash==='#lesson')practice();
+ else openTerm(hash==='#career'?'careerIntro':'termIntro');
+}
+window.addEventListener('hashchange',landOnChapter);
 render();
+landOnChapter();
 if(!persist)toast('此窗口无法持久保存。');

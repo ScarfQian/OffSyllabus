@@ -31,7 +31,7 @@ function schoolInheritance(x){
 function fromHundred(){
  if(g.stage!=='end')return false;
  const x=g.life||newChild(g.origin,[g.home.house,g.home.style,g.home.account]);
- if(!g.life){x.uses=[0,0,0,0];x.uses[matchOf[g.run.temper]]=1;}
+ if(!g.life){x.guide=g.guide!==false;x.uses=[0,0,0,0];x.uses[matchOf[g.run.temper]]=1;}
  x.style=g.method.id;x.combo=g.combo;x.dorm=g.dorm;x.temper=g.run.temper;
  x.score=g.tests.at(-1).total;x.major=g.ending.id;x.route='regular';
  x.home=Math.round(g.home.trust/10);x.cash=g.c;x.heart=clamp(Math.round((g.m+g.e)/20),10);
@@ -89,7 +89,8 @@ function chapterResult(x){
  const s=x.flags;
  const job=x.job||'河岸城';
  const stay=s.flip?'把五分钟交了出去':s.sharedEnd?'留下了半张纸':'按自己的步子走';
- const who=[];
+ const who=s.termChoice?termPeople(x):[];
+ if(x.career?.finalRole)who.push(...teamAfter(x));
  if(s.tableAtHome)who.push(tableAtHome[x.family[0]][3]);
  if(quietFriend(x))who.push('小满的消息停在「改天吧」。她照旧寄来了一张没有写字的明信片。');
  else if(s.release==='private')who.push('小满给你看过新做的节目单。你们没播的那几秒钟，她和妈妈自己留着。');
@@ -109,5 +110,5 @@ function tripCopy(x){
  const result=chapterResult(x);
  return {游戏:'这题不考 · 五分钟的去向',名字:g.name,局号:x.origin,家庭:[familyLook(x)[0],familyMode(x)[0],familyPocket(x)[0]],性格:natures[x.temper][0],
   走过的路:x.story.map(d=>[d.time,d.title,d.label,d.note,d.changes]),高三:x.school||x.score,手艺:skillNames.map((n,i)=>[n,grown(x,i)]),曾经留下:x.items,花掉的时间:x.spent,
-  去向:result.job,同行:result.who,最后的选择:result.stay,我的问题:x.words||'这题先空着'};
+  ...(x.flags.termChoice?{青年教师:termResult(x)}:{}),去向:result.job,同行:result.who,最后的选择:result.stay,我的问题:x.words||'这题先空着'};
 }

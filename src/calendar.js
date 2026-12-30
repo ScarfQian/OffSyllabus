@@ -14,7 +14,9 @@ function daySlots(n){
 }
 const bookend=()=>g.week<=14&&ixDay()===0;
 const dateOpen=()=> !caseDay()&&(g.d>=99||g.plan.days.includes(ixDay()));
-const urgent=()=>g.pending.some(p=>p.places&&!p.met&&p.due===g.d+1);
+// schedule 按截止日排序，固定日事件可能让过期约定多留一天。
+const nextPromise=()=>g.pending.find(p=>p.places&&!p.met&&g.d<p.due);
+const urgent=()=>nextPromise()?.due===g.d+1;
 const hasReview=()=>g.hurdles.some(n=>n>=0);
 const hurdles=[
  ['跳过了条件',0,1,'先专注，再复盘'],

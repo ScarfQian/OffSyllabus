@@ -6,7 +6,7 @@ const b=(a,title,cls='',off=false)=>button(a,0,title,cls,off);
 const tile=(key,n,cols,rows,cls)=>`<i aria-hidden="true" class="tile ${cls} asset-${key}" style="background-size:${cols*100}% ${rows*100}%;background-position:${(n%cols)/(cols-1)*100}% ${Math.floor(n/cols)/(rows-1)*100}%"></i>`;
 const portrait=n=>tile('faces',n,4,3,'face');
 const art=n=>tile('items',n,6,4,'object');
-const view=n=>n>=36?tile(n<40?'ages':n<44?'city':n<48?'memory':'work',n%4,2,2,'landscape'):tile(n<9?'campus':n<18?'days':n<27?'homes':'street',n%9,3,3,'landscape');
+const view=n=>n>=36?tile(n<40?'ages':n<44?'city':n<48?'memory':n<52?'work':n<56?'term':'faculty',n%4,2,2,'landscape'):tile(n<9?'campus':n<18?'days':n<27?'homes':'street',n%9,3,3,'landscape');
 const idx=i=>String(i+1).padStart(2,'0');
 const pill=t=>`<span class="tag">${t}</span>`;
 const bar=(n,cls='')=>`<span class="bar ${cls}"><i style="width:${clamp(n)}%"></i></span>`;
@@ -37,8 +37,9 @@ function front(){
  <p>走近路能省下五分钟。<br>小满问，省下来的时间去哪儿了？</p>
  <div class="start">${saved?go('继续上次的生活','continue'):go('从一年级开始','journey')}
  ${saved?b('journey','重过一生','glass wide'):''}${b('new','直达高三百日','glass wide')}</div>
+ <div class="sideEntrances">${b('practice','<i>?</i> 新手教学 · 跟小满练一手','lessonStart')}${b('termIntro','<i>↗</i> 直达青椒篇','termStart')}</div>
  <div class="sideline">${saved?'<span>'+esc(last.name)+' · '+slotLabel(last)+'</span>':''}${b('life','人生地图','link')}${Object.keys(pastChoices()).length?b('atlas','高三图鉴','link'):''}${b('saves','本机日记 '+saved+' / 3','link')}</div></main>
- <footer class="coverFoot"><span>五分钟的去向　 ·　1.0.1</span><span>按决定自动存档　 ·　可随时离开</span></footer>`;
+ <footer class="coverFoot"><span>五分钟的去向　 ·　1.1.0</span><span>按决定自动存档　 ·　可随时离开</span></footer>`;
 }
 function setup(){
  backdrop(9);
@@ -80,17 +81,17 @@ function story(){
  return `<section class="eventstage"><div class="dialogue paper">
  <div class="speaker">${portrait(x.pic)}<b>${names[x.pic]}</b></div>
  <div class="words">${head(eventWhy(x)+'　/　'+people[x.pic][0],x.title,'<small>第 '+g.d+' 天</small>')}<p>${x.body}</p></div></div>
- ${bookend()?guidedSchool()?'<div class="schoolSoon">本周将遇见　'+dispatches[g.run.options[0].id].title+'　·　展开工具可换路、排课或打工</div>':forecastStrip():''}
+ ${bookend()?guidedSchool()?'<div class="schoolSoon">本周将遇见　'+dispatches[g.run.options[0].id].title+'　·　<span>'+b('manual',g.method.manual?'已选排课 ✓':'排课','glass')+'</span></div>':forecastStrip():''}
  ${options('answer',x.opts.map(([t,fx,q])=>{
   const f=parseFx(fx),short=g.c+(f.c||0)<0;
   return [t,(short?'零钱不足　':'')+((f.r||f.k)?g.sub[minIx(g.k)]+' ':'')+effects(f)+(q&&!g.flags[q]?' <u>后续</u>':''),short];
  }),'evopts')}
- <div class="hint">${g.d===1?'从这里开始　·　点选回答，或按 1 / 2 / 3。选择后会自动存档。':'<span>'+g.last+'</span>'}</div>
+ <div class="hint">${g.d===1?'点选回答，或按 1 / 2 / 3。决定会自动存档。':'<span>'+g.last+'</span>'}</div>
  </section>`;
 }
 function placeScreen(){
  backdrop(g.weather==='阵雨'?10:0);
- const due=g.pending.find(x=>x.places&&!x.met);
+ const due=nextPromise();
  if(!g.t&&urgent()){
   const dueNow=g.pending.find(p=>p.places&&!p.met&&p.due===g.d+1);
   const id=g.locations.find(n=>dueNow.places.includes(n)&&g.c+(placeFx(n).c||0)>=0);
@@ -213,5 +214,6 @@ function render(){
  document.body.dataset.frame=frame;
  document.body.dataset.page=page;
  $('game').innerHTML=page==='journey'?journeyScreen():mode==='front'?front():mode==='family'?familyDrawScreen():mode==='profile'?profileScreen():mode==='method'?methodPicker():mode==='setup'?setup():topbar()+'<main class="play">'+screens[page]()+'</main>';
+ showCoach();
  window.scrollTo(0,again?offset:0);
 }

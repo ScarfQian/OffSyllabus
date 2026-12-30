@@ -131,32 +131,14 @@ function coming(){
  if(g.route<0)return '本周的脚印';
  return routes[g.route][0]+' · '+(g.stage==='week'||g.stage==='trait'?g.weekTask:taskLine());
 }
-const guidedSchool=()=>g.week===1&&!g.fullTools&&g.life?.guide!==false;
-function schoolHint(){
- if(g.stage==='place'&&!g.t&&urgent())return '今天有个约定要到期了。赴约之后可以直接休息。';
- if(g.stage==='hand'&&!g.t)return '今晚没有多余的时间了。早点休息也很好。';
- const hints={
-  event:'先选一句想说的话。带「后续」的约定，以后得腾时间去做。',
-  route:'有两件事想去。选今天更想亲自去的那件。',
-  fork:'把这条线往哪个方向走，由你决定。',
-  plan:'选两三个想亲自安排的下午，留出赴约的时间。',
-  place:'地点决定今天能遇见谁。没空就照课表过。',
-  hand:'先点一科，再点手牌。专属牌会自己找到科目。',
-  night:'早点睡，第二天就多一点精力。',
-  cross:'先答复眼前的人。想轻松一点，也可以只聊天。',
-  table:'看牌底的预览。先试能推进目标的那张，再看下一步。',
-  afterCross:'把这件事记下来。周末看看它影响了谁。',
-  chalk:'选两张素材，试着把它们放进不同的栏目。',
-  week:'挑一张想再用的牌。第二周开始，放学街和完整课表都会展开。'
- };
- return hints[g.stage]||'想看心愿单、课表、补课或打工，随时可以展开工具。';
-}
+const guidedSchool=()=>g.week===1&&!g.fullTools;
+
 function topbar(){
  const day=timeName(),s=g.run,after=g.d===100&&['exam','result','apply','end'].includes(g.stage);
- const next=nextExam(),due=g.pending.find(x=>x.places&&!x.met),q=presentNode();
+ const next=nextExam(),due=nextPromise(),q=presentNode();
  const wish=hasThing(s.wish)?'心愿已达成':s.way===2?'工钱 '+s.fromWork+' / '+price(s.wish)+' 元':goods[s.wish][0]+' · '+price(s.wish)+'元';
  if(guidedSchool())return `<header class="schoolStart"><div><strong>第 ${g.d} 天 · ${day.date}</strong><span>精力 ${g.e}　压力 ${g.s}　心情 ${g.m}　¥ ${g.c}</span></div>
- <p>${schoolHint()}</p><nav>${b('allTools','展开全部工具','glass')}${b('menu','菜单','glass')}</nav></header>`;
+ ${isCoached()?'':'<p>普通日子按课表过　·　菜单里可以打开引导</p>'}<nav>${b('allTools','展开全部工具','glass')}${b('menu','菜单','glass')}</nav></header>`;
  return `<header class="hud newhud">
  <button class="today" data-a="dates"><div class="count"><small>${after?'六月':'还剩'}</small><b>${after?'夏':101-g.d}</b></div><div><strong>${day.date}　${day.week}</strong><small>${after?'河岸中学':'第 '+g.week+' 周 · '+g.weather+' · 睡'+g.sleep+'h'}</small></div></button>
  <div class="meters">${['e','s','m','h'].map(k=>`<div class="meter"><span>${stats[k]}<b>${g[k]}</b></span>${bar(g[k],k)}</div>`).join('')}</div>

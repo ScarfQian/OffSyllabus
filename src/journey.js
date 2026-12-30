@@ -28,7 +28,7 @@ const familiar=x=>maxIx(x.uses);
 const knows=(x,thing)=>x.items.includes(thing);
 const mainRoad=x=>x.route!=='trade';
 const majorName=x=>majors[x.major]?.[1]||x.specialty||'岗位见习';
-const bondName={man:'小满',qi:'小齐',bei:'陆小北',min:'梁敏',lin:'林禾',zhou:'小周',yao:'许知遥'};
+const bondName={man:'小满',qi:'小齐',bei:'陆小北',min:'梁敏',lin:'林禾',zhou:'小周',yao:'许知遥',tang:'唐穗',chuan:'赵川',ren:'任青'};
 function newChild(seed,family=familyDraw(seed)){
  const [h,s,budget]=family;
  const temper=seed%5,style=matchOf[temper];
@@ -116,6 +116,7 @@ function chooseLife(z,reply){
 }
 function advanceJourney(dest){
  const x=g.life;x.pause=null;
+ if(dest==='homecoming'&&x.returnTerm)return backToEpilogue(x);
  if(dest==='hundred')return intoHundred(x);
  if(!detour(x,dest))arrive(x,dest);
 }

@@ -9,7 +9,7 @@ function familyDrawScreen(){
  <div class="letter"><small>生活　/　${x[2]}</small><h2>${x[0]}</h2><p>${x[1]}</p><div class="ink">${a[1]}</div><small>${x[5]}。</small></div></div>
  <div class="homedetails"><div><small>相处方式　·　信任 ${a[2]}　担心 ${a[3]}</small><b>${a[0]}</b><p>${a[4]}</p></div>
  <div><small>零钱　·　起初 ${q[1]} 元　每周 ${q[2]} 元</small><b>${q[0]}</b><p>${q[3]}</p></div></div>
- <div class="foot"><small>第 ${setupData.draws} 次抽取　·　生活、相处和零钱分别抽取。<br>新手可直接入学，江禾 · ${combinations[setupData.combo].join('、')} · 轻故事。</small>
+ <div class="foot"><small>第 ${setupData.draws} 次抽取　·　生活、相处和零钱分别抽取。<br>直接入学，普通日子会按课表快进，遇到选择会停下。<br>江禾 · ${combinations[setupData.combo].join('、')} · 轻故事。</small>
  <div class="pair">${b('reroll','再抽一次','quiet')}${b('acceptHome','自己选性格和课表','quiet')}${go('直接入学','schoolQuick')}</div></div></section></main>`;
 }
 function whyReview(i){

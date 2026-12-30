@@ -1,0 +1,139 @@
+.phaseTabs{display:grid;grid-template-columns:1fr 1fr;background:#eae1c6;border:1px solid #c4aa79;border-radius:7px;margin:16px 0 6px;padding:3px;gap:4px}
+.phaseTabs button{padding:9px;min-height:38px;border:0;background:transparent;color:#5b543f;box-shadow:none;font-weight:650;border-radius:5px}
+.phaseTabs .activePhase{background:#155b54;color:#fff7d8;box-shadow:0 2px 4px #204b4033}
+.termPaths:has(>button:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.crewSheet{max-width:1110px;padding:clamp(24px,2vw,32px)}
+.teamTop{display:grid;align-items:center;grid-template-columns:20% 1fr auto;gap:20px}
+.teamPicture{position:relative;overflow:hidden;aspect-ratio:1.95;border-radius:6px;background:#ecdcba}
+.teamPicture .tile{position:absolute;width:100%;height:100%;inset:0}
+.teamTop h2{font:900 clamp(23px,1.95vw,32px)/1.25 var(--serif);margin:6px 0 8px}
+.teamTop p{margin:0;font-size:15px;line-height:1.55}
+.alloc{min-width:147px;background:#fdebc3;border:1px solid #d7b16d;border-radius:8px;display:grid;align-content:center;padding:14px 17px;gap:5px;color:#704018}
+.alloc strong{font:800 19px var(--ui)}
+.alloc small,.jobTitle small{font-size:12px}
+.alloc .scaleRail{width:100%}
+.alloc .scaleRail .lit{background:#d79738}
+.dutyLegend,.witnessRow{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:15px 0 6px 0;background:#eddfbc80;border-block:1px dashed #ad925b75;color:#6b5126;padding:6px 12px;font-size:14px;font-weight:600;line-height:1.5}
+.dutyLegend .pencil{white-space:nowrap;flex-shrink:0}
+.dutyLine{display:grid;grid-template-columns:minmax(110px,.84fr) 3fr minmax(150px,1.12fr) minmax(125px,1fr);gap:18px;padding:12px 5px;align-items:center}
+.dutyLine+.dutyLine{border-top:1px dashed #c1a36f99}
+.jobTitle{display:grid;gap:5px}
+.jobTitle strong{font-size:18px;font-weight:750}
+.jobTitle small{color:#86663b;font-weight:600;line-height:1.4}
+.DutyNames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.memberPick{display:grid;text-align:left;background:#fffbed;border:1px solid #cbb58d;box-shadow:0 2px 0 #cca97266;gap:5px;border-radius:7px;padding:12px 13px;color:#263f39;min-height:71px;align-content:center}
+.memberPick strong,.memberPick small{white-space:nowrap;line-height:1.3}
+.memberPick strong{font-weight:700;font-size:16px}
+.memberPick em{font:700 15px Georgia;color:#966535;margin-left:3px}
+.memberPick small{font-size:13px;color:#6b634e}
+.memberPick.borrowed{box-shadow:none;background:#f4ecd8;border-style:dashed}
+.memberPick.assigned{background:#155953;border-color:#0c473e;box-shadow:0 2px 0 #133e35;color:white}
+.memberPick.assigned em,.memberPick.assigned small{color:#ffe5a6}
+.memberPick:hover,.grantControl button:enabled:hover,.pairUp:hover{border-color:#18534a;transform:translateY(-1px)}
+.dutyCost{display:grid;gap:4px;align-content:center;text-align:center}
+.grantControl{display:flex;align-items:center;justify-content:center;gap:6px}
+.grantControl b{min-width:46px;text-align:center;font-size:15px}
+.grantControl button{min-width:38px;min-height:36px;padding:4px;background:#fffcf2;border:1px solid #c8b48b;border-radius:6px;line-height:1.25;font-size:18px;color:#1b4a46}
+.grantControl .moreGrant{background:#fce3a0;border-color:#d1ac64;color:#754101}
+.pairUp{font-size:13px;font-weight:650;color:#215e57;justify-self:center;padding:4px 8px;border:1px solid transparent;border-radius:5px;background:#d8e5d5;min-height:30px}
+.pairUp.coaching{color:#fff8e2;background:#995921}
+.dutyWork{display:grid;gap:5px;color:#874625;font-size:14px;font-weight:600}
+.dutyWork .scaleRail{width:100%;height:11px}
+.dutyReady .dutyWork{color:#185c49}
+.crewSheet .planTail{border-top:1px solid #ccb07f;padding-top:15px;margin-top:5px;font-size:15px;line-height:1.6}
+.crewSheet .planTail button{flex-shrink:0}
+.hearingSheet .teamTop{grid-template-columns:21% 1fr}
+.witnessRow{padding-block:11px}
+.intakeSheet .evidencePair>section{display:flex;flex-direction:column;min-width:0}
+.intakeSheet .newLetter{flex:1;background:#f5e8cd;border-left:3px solid #b47835;padding:12px 16px;border-radius:3px;margin-bottom:12px}
+.intakeSheet .newLetter h3{margin:0 0 5px;font-size:16px;color:#744123}
+.intakeSheet .newLetter p{margin:0;font:500 15px/1.65 var(--serif)}
+.intakeSheet .evidencePair .casePiece{display:grid;grid-template-columns:32px 1fr;gap:12px;min-height:60px;padding:9px 14px}
+.intakeSheet .casePiece em{display:block;margin:0;text-align:center;padding:0 8px 0 0}
+.intakeSheet .casePiece:disabled{background:#ebe4d5;opacity:.8;box-shadow:none}
+.witnessRow strong{white-space:nowrap}
+.evidencePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:14px 0 22px}
+.evidencePair h3{margin:0 0 10px;font:700 16px var(--ui)}
+.evidencePair .casePiece{width:100%;display:grid;align-items:center;grid-template-columns:minmax(95px,35%) 1fr;gap:9px;padding:11px 14px;min-height:74px}
+.evidencePair .casePiece+.casePiece{margin-top:9px}
+.evidencePair .casePiece em{border-right:1px solid #b28b5080;font-style:normal;font-size:13px;line-height:1.4;padding-right:8px}
+.evidencePair .casePiece span{display:grid;gap:3px}
+.evidencePair .casePiece strong{font-size:16px}
+.evidencePair .casePiece small{font-size:13px}
+.staffLine{padding:12px 15px;background:#fffaf0;border:1px solid #ccb78f;border-radius:7px;margin:10px 0}
+.staffLine b{color:#195851}
+.staffLine p{margin:5px 0}
+.staffLine span{font-size:14px;color:#895a20}
+@media(max-width:1050px){
+ .dutyLine{grid-template-columns:100px 1fr 132px 110px;gap:10px}
+ .memberPick{padding:10px 8px}
+ .memberPick strong{font-size:14px}
+ .memberPick small{font-size:12px}
+ .teamTop{gap:15px}
+}
+@media(max-width:920px){
+ .dutyLine{grid-template-columns:100px 1fr 125px;grid-template-areas:"name staff grant" "work staff grant"}
+ .dutyWork{grid-area:work;font-size:12px}
+ .jobTitle{grid-area:name}
+ .DutyNames{grid-area:staff}
+ .dutyCost{grid-area:grant}
+ .teamTop{grid-template-columns:1fr 159px}
+ .teamTop .teamPicture{display:none}
+ .hearingSheet .teamTop{display:block}
+ .evidencePair{gap:12px}
+ .evidencePair .casePiece{display:block;min-height:115px}
+ .evidencePair .casePiece em{border:none;margin-bottom:6px;display:block}
+}
+@media(max-width:730px){
+ .rail:has(.jobRail) .railLine{display:none}
+ .rail:has(.jobRail) .railTools{width:100%;flex-wrap:wrap;justify-content:space-between;gap:5px}
+ .rail:has(.jobRail) .railLink,.rail:has(.jobRail) .timeCoin{padding:5px 7px;font-size:12px}
+ .termPaths:has(>button:nth-child(2):last-child){grid-template-columns:1fr}
+ .phaseTabs{margin-top:12px}
+ .phaseTabs button{font-size:14px;padding:8px 4px}
+ .crewSheet{padding:20px 17px}
+ .teamTop{grid-template-columns:minmax(0,1fr) auto;gap:10px;position:relative;align-items:start}
+ .teamTop .kicker{font-size:11px}
+ .teamTop h2{font-size:20px;line-height:1.4}
+ .teamTop p{font-size:13px;line-height:1.5}
+ .alloc{min-width:0;max-width:104px;padding:10px}
+ .alloc strong{font-size:14px;white-space:nowrap}
+ .alloc small{font-size:11px;line-height:1.5}
+ .dutyLine{grid-template-columns:1fr auto;grid-template-areas:"name work" "staff staff" "grant grant";gap:10px;padding:14px 0}
+ .dutyLegend,.witnessRow{padding:8px;font-size:12px;margin-top:12px}
+ .dutyLegend .pencil{font-size:12px}
+ .jobTitle{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+ .jobTitle strong{font-size:15px;order:-1}
+ .jobTitle small{font-size:11px}
+ .dutyWork{grid-template-columns:minmax(37px,70px) auto;align-items:center}
+ .dutyWork b{max-width:94px;text-align:right}
+ .dutyWork .scaleRail{height:8px}
+ .DutyNames{gap:6px}
+ .memberPick{padding:8px 4px;min-height:62px;text-align:center}
+ .memberPick strong{font-size:14px}
+ .memberPick small{font-size:11px}
+ .memberPick em{font-size:13px;margin-left:0}
+ .dutyCost{display:flex;gap:15px;align-items:center}
+ .grantControl{gap:7px}
+ .grantControl b{font-size:14px}
+ .grantControl button{min-width:40px;min-height:38px}
+ .pairUp{min-height:36px;padding:6px 10px}
+ .crewSheet .planTail{gap:10px;flex-wrap:wrap;font-size:14px}
+ .crewSheet .planTail>.pair{display:flex;flex-wrap:wrap;gap:8px}
+ .crewSheet .planTail>.pair button{font-size:14px;min-width:0;padding:10px}
+ .evidencePair{grid-template-columns:1fr;gap:20px}
+ .evidencePair .casePiece{display:grid;grid-template-columns:31% 1fr;min-height:72px;padding:10px}
+ .evidencePair .casePiece em{font-size:12px}
+ .evidencePair .casePiece strong{font-size:14px}
+ .evidencePair .casePiece small{font-size:12px}
+}
+@media(max-width:375px){
+ .DutyNames{gap:4px}
+ .memberPick strong{font-size:13px}.memberPick small{font-size:10px}
+ .crewSheet{padding:19px 14px}
+ .dutyWork{grid-template-columns:38px minmax(45px,auto)}
+ .dutyCost{gap:9px}
+ .teamTop:not(.hearingSheet .teamTop){display:block}
+ .alloc{margin-top:8px;display:flex;align-items:center;gap:10px;max-width:100%}
+ .alloc .scaleRail{max-width:75px}
+}

@@ -99,7 +99,7 @@ station('postdoc',8,'博士后 · 两年项目',42,'出站时交给谁',x=>suitB
 
 station('faculty',9,'入职第一周 · 学院',50,'这十格先留给谁',x=>{
  const time=x.flags.fixed?8:7;
- return timePlan('每周 10 格，学院事务占 3 格。'+(x.flags.fixed?'签约时合并了轮值，腾回 1 格。':'')+'新老师在导师组协助指导。林禾来做本科毕设，小周的初稿也要有人看。经费要分两年到账。',time,[
+ return timePlan('首聘三年。每周 10 格，学院事务占 3 格。'+(x.flags.fixed?'签约时合并了轮值，腾回 1 格。':'')+'新老师在导师组协助指导。林禾来做本科毕设，小周的初稿也要有人看。经费要分两年到账。',time,[
   planItem('备第一门课',(x.flags.assistant?'助教经验 · 2 格':'3 格')+' · 课堂稳，学生会给你反馈',x.flags.assistant?2:3),
   planItem('跟现有课题组','有人帮你排入组手续 · 共享场地',2,'组'),
   planItem('独立起步，找校外伙伴','自己定方向 · 需要伙伴回应',3,'组'),
@@ -156,7 +156,7 @@ station('teacherAfter',9,'两周以后 · 周五傍晚',50,'没有你帮忙的�
  const s=x.flags;
  const brief=s.flip?'桌上有一张新记录。「老师，这一位同意公开等候时长。我多等了五分钟，没催他。排班那栏我干脆没印。」':s.took?'桌上有一张新的空白表。林禾夹了张便签，「老师，这一份也麻烦您帮我写一下说明。」':s.safe?'林禾自己约到了新受访者。旧表已经收好，她在信封外写了「只作撤回登记」。':'林禾换成整理公开资料。她没有再问，那张白纸该怎么办。';
  return dialogueBeat(brief,[
- answer('打开学院的聘期信','看看课和项目留下了什么','homecoming',s.teach?'课上有人开始举手了。最后一排也有。':'新学期的课表里，你第一次给自己留了一次听课。',{flag:{renew:!!((s.grant||s.group==='team'||s.listMade)&&s.teach&&!s.lateZhou)},item:s.flip?'林禾的新记录':s.took?'又一张空白表':'一张听课证'})
+ answer('翻到五月的指导日历','毕业之前，还有一次一起试讲的机会','termDesk',s.teach?'课上有人开始举手了。最后一排也有。':'新学期的课表里，你第一次给自己留了一次听课。',{item:s.flip?'林禾的新记录':s.took?'又一张空白表':'一张听课证'})
  ],{speaker:'门外的小周',quote:s.lateZhou?'「晚了两天，我改投了另一场会议。」':s.listMade&&s.flip?'「师弟也要那张表，我给他复印了十份。」':s.helped||s.took?'「老师，下一篇您什么时候有空？」':'「这次我先自己查一下。」'});
 });
 station('teamJob',10,'入职 · 跟班',49,'师傅给你留了个空位',x=>suitBoard(
@@ -233,6 +233,8 @@ station('writeBack',11,'16:40 · 小满桥',41,'这题不考',x=>({
 }));
 function endingNote(x){
  const s=x.flags;
+ if(x.career?.finalRole)return termResult(x).首聘+'。'+lastPostText(x);
+ if(x.position==='teach'&&s.termChoice)return termResult(x).首聘+'。'+termJobs[s.termChoice][2]+(s.termTable?'那张小票还夹在日历里，三个人，三双筷子。':s.termGift?'下一届翻开交接簿，看见你留的那一页。':'星期五回家，果然有人在站台等你。');
  if(x.position==='teach')return (s.renew?'第二聘期的课表已经发来了。':'课程暂时续开一年，聘期还要再评。')+
   (s.flip?'林禾后来去了社区调研站。她会自己决定，什么时候把笔放下。':s.took?'林禾后来转去整理公开材料。第二次访谈，她没有再请你旁听。':'小周决定把那篇摘要再放一周。')+
   (s.independent?'博士后时留下的那份说明，成了课上第一份讲义。':'');

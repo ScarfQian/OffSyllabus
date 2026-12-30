@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>这题不考 · 五分钟的去向</title>
-<meta name="description" content="从小学放学路走到第一届学生。河岸城的 16 路公交，为什么总有人愿意多等五分钟？一款中文叙事卡牌游戏。">
+<meta name="description" content="从小学放学路到大学讲台，带学生、评职称、独立带团队。河岸城的 16 路公交，为什么总有人愿意多等五分钟？一款中文叙事卡牌游戏。">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="art/ticket.svg"><meta name="theme-color" content="#173537">
 <link rel="preload" as="image" fetchpriority="high" href="art/web/river.webp"><style>*{box-sizing:border-box}
@@ -984,7 +984,7 @@ details.prevNote>summary{cursor:pointer;font-weight:700;min-height:24px}details.
  .firstCard strong{font-size:13px}.firstCard small{font-size:11px}.firstCard>span{font-size:11px;padding-top:2px}
  .tutorialNow{font-size:12px;gap:7px;line-height:1.4;margin-bottom:11px}.tutorialNow b{padding:3px 6px}
  .afterRide>p{font-size:17px}.afterBottom{gap:12px;margin-top:12px}
- .afterBottom .gold{margin-left:auto}
+ .afterBottom .gold{margin-left:auto;max-width:100%;white-space:normal;text-wrap:balance;padding-inline:14px;font-size:14px}
  .echo{flex-direction:column;align-items:flex-start;font-size:14px;line-height:1.45;padding:11px 15px;gap:5px}
  .echo small{max-width:none;font-size:11px}
  .answerBtn,.walk{padding:10px 11px;gap:9px;min-height:55px}.answerBtn strong,.planTile strong{font-size:14px}.answerBtn em{font-size:14px}
@@ -1096,6 +1096,315 @@ details.prevNote>summary{cursor:pointer;font-weight:700;min-height:24px}details.
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 </style>
+<style>/* 贴在车票边的提示。只占正常文流；手机滚动后保留当前的一步。 */
+.teacherRoad{border:1px solid #d8c798;background:#fffaea;color:#234c47;border-radius:8px;padding:0 15px;margin:16px 0}
+.teacherRoad summary{padding:13px 0;cursor:pointer;font-weight:700;font-size:16px}
+.teacherRoad ol{padding:0 0 0 24px;margin:0 0 13px;font-size:15px;line-height:1.65}
+.teacherRoad li{padding:5px 8px 6px}
+.teacherRoad li[aria-current]{background:#d6ece2;border-radius:5px}
+.teacherRoad li p{margin:3px 0 0!important;font-size:14px!important;line-height:1.7!important}
+.sideEntrances,.pathCoach,.pathCoach>div:last-child,.trialTalk,.trialFeet,.trialNote,.termBanner,.officeName,.officeRow,.termIntroCol{display:flex;align-items:center}
+.sideEntrances{gap:12px;margin-top:16px;flex-wrap:wrap}
+.sideEntrances button{border:1px solid #ffe5a17a;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 15px;min-height:44px;background:#0d3337e8;color:#fff5db;font-size:15px;font-weight:600;box-shadow:0 3px 0 #0c242a80}
+.sideEntrances i{font:800 16px Georgia;line-height:1.2;width:21px;height:21px;border-radius:50%;display:inline-grid;place-items:center;background:#ffe1a4;color:#184542}
+.sideEntrances .lessonStart{color:#fff1c4;border-color:#ffda79}
+.sideEntrances .termStart i{background:#caeed9}
+.sideEntrances button:hover{background:#20655d;transform:translateY(-1px)}
+.riverTitle .sideline{margin-top:16px}
+.pathCoach{width:min(1108px,94vw);align-self:center;gap:18px;justify-content:space-between;background:#ffefc9;border:1px solid #fff7da;box-shadow:0 3px 0 #98644475,0 4px 18px #0d272d45;border-radius:7px;color:#244442;font:600 15px/1.6 var(--ui);padding:8px 12px 8px 16px;margin:14px auto 2px;position:sticky;top:6px;z-index:6;isolation:isolate}
+.pathCoach>div:first-child{min-width:0;overflow-wrap:anywhere}
+.pathCoach strong{display:inline-block;font-size:13px;line-height:1.5;margin-right:10px;background:#14645c;color:#fff8d9;border-radius:4px;padding:2px 8px;vertical-align:1px;font-weight:650}
+.pathCoach>div:last-child{gap:8px;flex:none}
+.pathCoach button{font-size:13px;white-space:nowrap;padding:6px 10px;min-height:34px;border-radius:5px;font-weight:600;color:#734615}
+.pathCoach .coachGo{border:1px solid #c18c44;background:#fff8e5}
+.pathCoach button:hover{background:#ffd892}
+.pathCoach.onPaper{position:relative;top:auto;width:100%;box-shadow:none;border:1px solid #e6c080;margin:0 0 18px;padding:9px 12px;gap:6px}
+.onPaper .coachGo{display:none}
+button.coachAim:not(:disabled){outline:3px solid #f6a431!important;outline-offset:2px;box-shadow:0 0 0 6px #fff3b68c,0 4px 14px #984c1555;position:relative;z-index:2;scroll-margin-block:134px 20px}
+button.coachAim:focus-visible{outline-color:#ca5a12!important}
+button.coachAim:not(:disabled):focus{animation:touchDown .45s ease-out}
+.coachGroup{outline:2px dashed #ecad54;outline-offset:5px;scroll-margin-block:132px 20px;border-radius:9px}
+.railTools:has(.copyTerm){flex-wrap:wrap}
+@media(max-width:600px){.rail:has(.copyTerm){justify-content:center}.rail:has(.copyTerm) .railLine{display:none}.rail:has(.copyTerm) .timeCoin{display:none}}
+@keyframes touchDown{50%{transform:translateY(-4px)}}
+.schoolSoon .glass{padding:5px 12px;color:#ffc566;white-space:nowrap}
+#game:has(.pathCoach) .routeBoard:not(.fullBoard){padding-top:clamp(25px,5vh,70px)}
+[data-page=table] .pathCoach+[class=play]{padding-top:9px}
+#modal.trialModal{width:694px;--lines:#dacaa2;--note:#fff9e8;--ink:#153d3f}
+.trialModal .popbody,.termPicker .popbody{background:#fff9eb;padding:19px 26px}
+.practiceBoard,.trialWin{min-width:0}
+.trialTalk{gap:16px;align-items:flex-start}
+.trialTalk .face{width:64px;border:2px solid #1a635a;border-radius:8px;overflow:hidden;box-shadow:0 2px 0 #1e3c3559}
+.trialTalk h3{font-size:22px;font-family:var(--serif);margin:1px 0 4px}
+.trialTalk small{font-weight:600;letter-spacing:.08em;color:#925322}
+.trialTalk p{margin:1px 0;line-height:1.6}
+.trialTasks,.trialHand{display:grid;gap:16px;margin:19px 0}
+.trialTasks{grid-template-columns:1fr 1fr}
+.trialHand{grid-template-columns:repeat(3,1fr)}
+.trialTasks button,.trialHand button{opacity:1;min-width:0;width:100%;max-width:none}
+.trialTasks .errand,.trialHand .moveCard{padding:10px;min-height:auto}
+.trialTasks .errand:disabled,.trialHand .moveCard:disabled{filter:none;opacity:.8}
+.trialHand .moveCard strong{font-size:17px;display:block}
+.trialHand .moveCard .object{width:min(82px,85%)}
+.trialHand .moveCard:not(.used) small{font-size:13px}
+.trialHand .moveCard.used{opacity:.62}
+.trialHand .moveCard:disabled{transform:none}
+.trialFeet,.trialNote{justify-content:space-between;gap:7px;flex-wrap:wrap}
+.trialFeet{border-top:1px dashed #bca77b;padding-top:14px}
+.trialFeet span{font-weight:600;color:var(--jade)}
+.trialNote{font-size:13px;color:#4b655c;margin-top:12px}
+.trialNote .link{color:#78521f;text-decoration:underline;text-underline-offset:3px;min-height:34px;padding:4px}
+.trialWin>div:first-child,.helloTerm,.briefPic{position:relative;overflow:hidden;aspect-ratio:3.4/1;display:grid;align-content:center;border-radius:6px}
+.trialWin h3{font:900 27px/1.3 var(--serif);margin:17px 0 8px}
+.trialWin .foot{display:flex;flex-wrap:wrap}
+.trialWin .pair{display:flex;flex-wrap:wrap}
+.trialWin .foot .gold{min-width:0}
+#modal.termPicker{width:755px}
+.termPicker .popbody>div>p{font-size:16px;color:#294945;line-height:1.7}
+.termPicker .popbody h3{font:700 17px var(--ui);margin:17px 0 9px}
+.helloTerm{aspect-ratio:3.2}
+.helloTerm>div{position:absolute;bottom:10px;left:12px;border-radius:5px;padding:5px 12px;background:#0b3335e0;color:#ffe9af;font-size:14px}
+.termPaths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.termPath{background:#fef2d2;border:1px solid #c8a674;box-shadow:0 2px 0 #73471736;border-radius:7px;padding:13px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.termPath b{font-size:15px}
+.termPath small{color:#405e56}
+.termPath.prior{width:100%;margin:9px 0;background:#e3f4e6;border-color:#799e8e}
+.termPath:hover,.mentorWay:not(.choseWay):enabled:hover{transform:translateY(-2px);border-color:#227067;background:#e2f4e7}
+.copyTerm{font-size:14px;padding:7px 12px;line-height:1.3;min-height:34px}
+[data-page=journey]:is([data-kind=clinic],[data-kind=folio]) #shade{background:#052e3780;backdrop-filter:blur(2px)}
+.termPaper{width:min(1140px,100%);padding:clamp(18px,2vw,28px)}
+.termBanner{justify-content:space-between;gap:28px;padding-bottom:15px}
+.termBanner p,.termIntroCol p{line-height:1.7;color:#3f5953;font-size:15px}
+.officeTime{flex:none;display:grid;min-width:146px;justify-items:end;gap:6px}
+.officeTime .scaleRail{width:100%;min-height:9px}.officeTime strong{font:800 23px/1.1 var(--ui);color:var(--jade)}
+.officeTime .alertTime{color:#9f351e}
+.officeTime .pencil{padding:5px 10px;font-size:13px}
+.officeHours{display:grid;gap:12px}
+.officeRow{gap:18px;border-top:1px dashed #c5ad78;padding-top:12px}
+.officeName{width:22%;flex:none;align-items:flex-start;flex-direction:column;gap:3px}
+.officeName strong{font:800 20px/1.3 var(--serif);color:#11544d}
+.officeName b{font-size:14px;color:#835e33}
+.officeName small{color:#4b5e56}
+.officeWays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex:1}
+.mentorWay{position:relative;text-align:left;border:1px solid #cdb58a;border-radius:7px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#fffbef;padding:12px;box-shadow:0 2px 0 #573d2426}
+.mentorWay em{font-style:normal;font-size:13px;font-weight:700;letter-spacing:.04em;color:#8b5229}
+.mentorWay strong{font:700 16px/1.4 var(--ui)}
+.mentorWay small{font-size:13px;color:#486659}
+.mentorWay.choseWay{background:#175951;border-color:#0d3f3a;color:#fffbe5}
+.mentorWay.choseWay em{color:#ffd78c}
+.mentorWay.choseWay small{color:#dcf0e2}
+.annual{display:grid;gap:30px;grid-template-columns:34% 1fr}
+.termIntroCol{flex-direction:column;align-items:flex-start;justify-content:center}
+.briefPic{aspect-ratio:16/9;width:100%;margin-bottom:18px}
+.filePack{color:#623c20;width:100%;margin-top:14px;background:#f4dfac;border-radius:4px;padding:10px 14px;border-top:5px solid #d9ad62;display:grid;gap:4px;font-size:14px}
+.filePack span{border-bottom:1px dashed #ab835a;padding-bottom:3px}
+.briefCase{display:flex;flex-direction:column;justify-content:center}
+.fileGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dossier{border-left-width:5px;border-left-color:#136860}
+.dossier.doc1{border-left-color:#af603a}
+.dossier.doc2{border-left-color:#597bb1}
+.briefCase .planTail{flex-wrap:wrap;margin-top:16px}
+@media(max-height:780px) and (min-width:850px){
+ .termPaper{padding:18px 24px}.officeHours{gap:8px}.officeRow{padding-top:8px}.mentorWay{padding:9px 10px;gap:2px}
+ .pathCoach{margin:9px auto 0;padding:6px 12px;font-size:14px}
+ .termBanner{padding-bottom:10px}.termBanner h2{font-size:24px}.routeBoard .termBanner p{font-size:14px}
+ .sideEntrances{margin-top:12px}.riverTitle .sideline{margin-top:11px}
+}
+@media(max-width:820px){
+ .pathCoach{gap:6px;padding:9px 10px;font-size:14px;top:2px;margin-top:9px}
+ .pathCoach strong{font-size:12px}
+ .officeRow{display:block}.officeName{width:100%;display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 9px;margin-bottom:10px}
+ .officeWays{gap:10px}.annual{grid-template-columns:1fr;gap:16px}
+ .briefPic{display:none}.filePack{margin-top:8px}
+ .mentorWay{padding:10px}.mentorWay strong{font-size:15px}
+ .termBanner{gap:12px;align-items:flex-start}.termBanner p{font-size:14px}
+}
+@media(max-width:600px){
+ .sideEntrances{width:100%;gap:8px;margin-top:10px}
+ .sideEntrances button{flex:1;min-height:41px;font-size:13px;padding:8px 6px;gap:5px}
+ .sideEntrances .lessonStart{flex:1.55}
+ .sideEntrances i{width:18px;height:18px;font-size:13px}
+ .pathCoach:not(.onPaper){font-size:13px;width:94vw;padding:7px 9px;line-height:1.55}
+ .pathCoach strong{margin-right:5px;padding:1px 6px;font-size:12px}
+ .pathCoach:not(.onPaper)>div:last-child{gap:2px;align-items:stretch}
+ .pathCoach button{font-size:12px;padding:5px 6px;min-height:36px}
+ .pathCoach.onPaper{font-size:13px;padding:7px 9px;margin-bottom:12px}
+ .coachGo{background:#fffaec}
+ .schoolSoon .glass{font-size:13px;padding:4px 8px;min-height:34px}
+ #game:has(.pathCoach) .routeBoard:not(.fullBoard){padding-top:12vh}
+ .trialModal .pophead,.termPicker .pophead{padding:12px 14px;gap:5px}
+ .trialModal .pophead h2,.termPicker .pophead h2{font-size:19px;letter-spacing:0}
+ .trialModal .popbody,.termPicker .popbody{padding:13px 14px 14px}
+ .trialTalk{gap:9px}.trialTalk .face{width:46px;flex:none}.trialTalk h3{font-size:18px}.trialTalk p{font-size:14px}
+ .trialTasks,.trialHand{gap:10px;margin:15px 0}
+ .errand .scaleRail{display:flex;gap:3px}.trialTasks .errand{padding:8px}.trialTasks .errand>div:first-child{flex-direction:column;align-items:stretch;gap:2px}
+ .trialTasks .errand b{font-size:14px}.trialTasks .errand em{font-size:13px}
+ .trialHand .moveCard{padding:8px 5px}.trialHand .moveCard .object{max-width:62px}
+ .trialHand .moveCard strong{font-size:14px}.trialHand .moveCard .moveHead{gap:4px}
+ .trialHand .moveCard small{font-size:11px!important}.trialHand .moveCard .moveHead b{font-size:14px}
+ .trialFeet,.trialNote{font-size:12px}.trialFeet button{min-width:0;padding:9px 12px}
+ .trialWin h3{font-size:20px}.trialWin .foot{gap:8px}.trialWin .pair{gap:7px}
+ .trialWin .foot button{font-size:12px;padding:8px}.trialWin .foot .pair{justify-content:flex-end}
+ .termPaths{grid-template-columns:1fr}
+ .termPath{padding:10px 12px;gap:3px}
+ .termPicker .popbody>div>p{font-size:14px}
+ .termPaper{padding:17px 14px}.termBanner{display:block}.termBanner p,.termIntroCol p{font-size:13px}
+ .officeTime{display:flex;align-items:center;justify-content:space-between;margin:9px 0 0;min-width:0}
+ .officeTime .scaleRail{width:auto;max-width:100px}.officeTime strong{font-size:18px}
+ .officeRow{padding-top:10px}.officeHours{gap:12px}.officeName strong{font-size:18px}
+ .officeName small{flex-basis:100%;font-size:12px}.officeWays{gap:8px}
+ .mentorWay{padding:7px 6px;gap:4px}.mentorWay strong{font-size:14px}.mentorWay small{font-size:12px}
+ .mentorWay em{font-size:12px}.fileGrid{gap:11px}.dossier{padding:9px}
+ .copyTerm{font-size:12px;min-height:32px;padding:6px}
+ .termPaper .planTail{gap:10px;flex-wrap:wrap}
+}
+@media(max-width:355px){
+ .sideEntrances i{display:none}.sideEntrances button{font-size:12px}
+ .pathCoach>div:last-child{flex-direction:column}
+ .pathCoach button{min-height:30px}
+}
+@media(max-height:460px){.pathCoach{position:relative;top:0}}
+</style>
+<style>.phaseTabs{display:grid;grid-template-columns:1fr 1fr;background:#eae1c6;border:1px solid #c4aa79;border-radius:7px;margin:16px 0 6px;padding:3px;gap:4px}
+.phaseTabs button{padding:9px;min-height:38px;border:0;background:transparent;color:#5b543f;box-shadow:none;font-weight:650;border-radius:5px}
+.phaseTabs .activePhase{background:#155b54;color:#fff7d8;box-shadow:0 2px 4px #204b4033}
+.termPaths:has(>button:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.crewSheet{max-width:1110px;padding:clamp(24px,2vw,32px)}
+.teamTop{display:grid;align-items:center;grid-template-columns:20% 1fr auto;gap:20px}
+.teamPicture{position:relative;overflow:hidden;aspect-ratio:1.95;border-radius:6px;background:#ecdcba}
+.teamPicture .tile{position:absolute;width:100%;height:100%;inset:0}
+.teamTop h2{font:900 clamp(23px,1.95vw,32px)/1.25 var(--serif);margin:6px 0 8px}
+.teamTop p{margin:0;font-size:15px;line-height:1.55}
+.alloc{min-width:147px;background:#fdebc3;border:1px solid #d7b16d;border-radius:8px;display:grid;align-content:center;padding:14px 17px;gap:5px;color:#704018}
+.alloc strong{font:800 19px var(--ui)}
+.alloc small,.jobTitle small{font-size:12px}
+.alloc .scaleRail{width:100%}
+.alloc .scaleRail .lit{background:#d79738}
+.dutyLegend,.witnessRow{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:15px 0 6px 0;background:#eddfbc80;border-block:1px dashed #ad925b75;color:#6b5126;padding:6px 12px;font-size:14px;font-weight:600;line-height:1.5}
+.dutyLegend .pencil{white-space:nowrap;flex-shrink:0}
+.dutyLine{display:grid;grid-template-columns:minmax(110px,.84fr) 3fr minmax(150px,1.12fr) minmax(125px,1fr);gap:18px;padding:12px 5px;align-items:center}
+.dutyLine+.dutyLine{border-top:1px dashed #c1a36f99}
+.jobTitle{display:grid;gap:5px}
+.jobTitle strong{font-size:18px;font-weight:750}
+.jobTitle small{color:#86663b;font-weight:600;line-height:1.4}
+.DutyNames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.memberPick{display:grid;text-align:left;background:#fffbed;border:1px solid #cbb58d;box-shadow:0 2px 0 #cca97266;gap:5px;border-radius:7px;padding:12px 13px;color:#263f39;min-height:71px;align-content:center}
+.memberPick strong,.memberPick small{white-space:nowrap;line-height:1.3}
+.memberPick strong{font-weight:700;font-size:16px}
+.memberPick em{font:700 15px Georgia;color:#966535;margin-left:3px}
+.memberPick small{font-size:13px;color:#6b634e}
+.memberPick.borrowed{box-shadow:none;background:#f4ecd8;border-style:dashed}
+.memberPick.assigned{background:#155953;border-color:#0c473e;box-shadow:0 2px 0 #133e35;color:white}
+.memberPick.assigned em,.memberPick.assigned small{color:#ffe5a6}
+.memberPick:hover,.grantControl button:enabled:hover,.pairUp:hover{border-color:#18534a;transform:translateY(-1px)}
+.dutyCost{display:grid;gap:4px;align-content:center;text-align:center}
+.grantControl{display:flex;align-items:center;justify-content:center;gap:6px}
+.grantControl b{min-width:46px;text-align:center;font-size:15px}
+.grantControl button{min-width:38px;min-height:36px;padding:4px;background:#fffcf2;border:1px solid #c8b48b;border-radius:6px;line-height:1.25;font-size:18px;color:#1b4a46}
+.grantControl .moreGrant{background:#fce3a0;border-color:#d1ac64;color:#754101}
+.pairUp{font-size:13px;font-weight:650;color:#215e57;justify-self:center;padding:4px 8px;border:1px solid transparent;border-radius:5px;background:#d8e5d5;min-height:30px}
+.pairUp.coaching{color:#fff8e2;background:#995921}
+.dutyWork{display:grid;gap:5px;color:#874625;font-size:14px;font-weight:600}
+.dutyWork .scaleRail{width:100%;height:11px}
+.dutyReady .dutyWork{color:#185c49}
+.crewSheet .planTail{border-top:1px solid #ccb07f;padding-top:15px;margin-top:5px;font-size:15px;line-height:1.6}
+.crewSheet .planTail button{flex-shrink:0}
+.hearingSheet .teamTop{grid-template-columns:21% 1fr}
+.witnessRow{padding-block:11px}
+.intakeSheet .evidencePair>section{display:flex;flex-direction:column;min-width:0}
+.intakeSheet .newLetter{flex:1;background:#f5e8cd;border-left:3px solid #b47835;padding:12px 16px;border-radius:3px;margin-bottom:12px}
+.intakeSheet .newLetter h3{margin:0 0 5px;font-size:16px;color:#744123}
+.intakeSheet .newLetter p{margin:0;font:500 15px/1.65 var(--serif)}
+.intakeSheet .evidencePair .casePiece{display:grid;grid-template-columns:32px 1fr;gap:12px;min-height:60px;padding:9px 14px}
+.intakeSheet .casePiece em{display:block;margin:0;text-align:center;padding:0 8px 0 0}
+.intakeSheet .casePiece:disabled{background:#ebe4d5;opacity:.8;box-shadow:none}
+.witnessRow strong{white-space:nowrap}
+.evidencePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:14px 0 22px}
+.evidencePair h3{margin:0 0 10px;font:700 16px var(--ui)}
+.evidencePair .casePiece{width:100%;display:grid;align-items:center;grid-template-columns:minmax(95px,35%) 1fr;gap:9px;padding:11px 14px;min-height:74px}
+.evidencePair .casePiece+.casePiece{margin-top:9px}
+.evidencePair .casePiece em{border-right:1px solid #b28b5080;font-style:normal;font-size:13px;line-height:1.4;padding-right:8px}
+.evidencePair .casePiece span{display:grid;gap:3px}
+.evidencePair .casePiece strong{font-size:16px}
+.evidencePair .casePiece small{font-size:13px}
+.staffLine{padding:12px 15px;background:#fffaf0;border:1px solid #ccb78f;border-radius:7px;margin:10px 0}
+.staffLine b{color:#195851}
+.staffLine p{margin:5px 0}
+.staffLine span{font-size:14px;color:#895a20}
+@media(max-width:1050px){
+ .dutyLine{grid-template-columns:100px 1fr 132px 110px;gap:10px}
+ .memberPick{padding:10px 8px}
+ .memberPick strong{font-size:14px}
+ .memberPick small{font-size:12px}
+ .teamTop{gap:15px}
+}
+@media(max-width:920px){
+ .dutyLine{grid-template-columns:100px 1fr 125px;grid-template-areas:"name staff grant" "work staff grant"}
+ .dutyWork{grid-area:work;font-size:12px}
+ .jobTitle{grid-area:name}
+ .DutyNames{grid-area:staff}
+ .dutyCost{grid-area:grant}
+ .teamTop{grid-template-columns:1fr 159px}
+ .teamTop .teamPicture{display:none}
+ .hearingSheet .teamTop{display:block}
+ .evidencePair{gap:12px}
+ .evidencePair .casePiece{display:block;min-height:115px}
+ .evidencePair .casePiece em{border:none;margin-bottom:6px;display:block}
+}
+@media(max-width:730px){
+ .rail:has(.jobRail) .railLine{display:none}
+ .rail:has(.jobRail) .railTools{width:100%;flex-wrap:wrap;justify-content:space-between;gap:5px}
+ .rail:has(.jobRail) .railLink,.rail:has(.jobRail) .timeCoin{padding:5px 7px;font-size:12px}
+ .termPaths:has(>button:nth-child(2):last-child){grid-template-columns:1fr}
+ .phaseTabs{margin-top:12px}
+ .phaseTabs button{font-size:14px;padding:8px 4px}
+ .crewSheet{padding:20px 17px}
+ .teamTop{grid-template-columns:minmax(0,1fr) auto;gap:10px;position:relative;align-items:start}
+ .teamTop .kicker{font-size:11px}
+ .teamTop h2{font-size:20px;line-height:1.4}
+ .teamTop p{font-size:13px;line-height:1.5}
+ .alloc{min-width:0;max-width:104px;padding:10px}
+ .alloc strong{font-size:14px;white-space:nowrap}
+ .alloc small{font-size:11px;line-height:1.5}
+ .dutyLine{grid-template-columns:1fr auto;grid-template-areas:"name work" "staff staff" "grant grant";gap:10px;padding:14px 0}
+ .dutyLegend,.witnessRow{padding:8px;font-size:12px;margin-top:12px}
+ .dutyLegend .pencil{font-size:12px}
+ .jobTitle{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+ .jobTitle strong{font-size:15px;order:-1}
+ .jobTitle small{font-size:11px}
+ .dutyWork{grid-template-columns:minmax(37px,70px) auto;align-items:center}
+ .dutyWork b{max-width:94px;text-align:right}
+ .dutyWork .scaleRail{height:8px}
+ .DutyNames{gap:6px}
+ .memberPick{padding:8px 4px;min-height:62px;text-align:center}
+ .memberPick strong{font-size:14px}
+ .memberPick small{font-size:11px}
+ .memberPick em{font-size:13px;margin-left:0}
+ .dutyCost{display:flex;gap:15px;align-items:center}
+ .grantControl{gap:7px}
+ .grantControl b{font-size:14px}
+ .grantControl button{min-width:40px;min-height:38px}
+ .pairUp{min-height:36px;padding:6px 10px}
+ .crewSheet .planTail{gap:10px;flex-wrap:wrap;font-size:14px}
+ .crewSheet .planTail>.pair{display:flex;flex-wrap:wrap;gap:8px}
+ .crewSheet .planTail>.pair button{font-size:14px;min-width:0;padding:10px}
+ .evidencePair{grid-template-columns:1fr;gap:20px}
+ .evidencePair .casePiece{display:grid;grid-template-columns:31% 1fr;min-height:72px;padding:10px}
+ .evidencePair .casePiece em{font-size:12px}
+ .evidencePair .casePiece strong{font-size:14px}
+ .evidencePair .casePiece small{font-size:12px}
+}
+@media(max-width:375px){
+ .DutyNames{gap:4px}
+ .memberPick strong{font-size:13px}.memberPick small{font-size:10px}
+ .crewSheet{padding:19px 14px}
+ .dutyWork{grid-template-columns:38px minmax(45px,auto)}
+ .dutyCost{gap:9px}
+ .teamTop:not(.hearingSheet .teamTop){display:block}
+ .alloc{margin-top:8px;display:flex;align-items:center;gap:10px;max-width:100%}
+ .alloc .scaleRail{max-width:75px}
+}
+</style>
 <style>.asset-cover{background-image:url("art/web/cover.webp")}
 .asset-days{background-image:url("art/web/days.webp")}
 .asset-campus{background-image:url("art/web/campus.webp")}
@@ -1107,7 +1416,9 @@ details.prevNote>summary{cursor:pointer;font-weight:700;min-height:24px}details.
 .asset-ages{background-image:url("art/web/ages.webp")}
 .asset-city{background-image:url("art/web/city.webp")}
 .asset-memory{background-image:url("art/web/memory.webp")}
-.asset-work{background-image:url("art/web/work.webp")}</style></head>
+.asset-work{background-image:url("art/web/work.webp")}
+.asset-term{background-image:url("art/web/term.webp")}
+.asset-faculty{background-image:url("art/web/faculty.webp")}</style></head>
 <body>
 <div id="scene"></div><div id="shade"></div><div id="wind" aria-hidden="true"></div>
 <div id="game"></div>
@@ -1235,7 +1546,9 @@ const itinerary=[
  ['硕士','等反馈时，还能做哪些事','就业 · 申请博士 · 硕博连读','研究方法和失败记录'],
  ['读博','证据支持得了多大的结论','补证 · 缩题 · 换题 · 答辩','自己承担过的那部分工作'],
  ['求职','异地、合同和两个撞期的面试','行业 · 公共服务 · 博后 · 教职','职责和真实可用的资源'],
- ['第一届学生','同一天，林禾和小周都来敲门','备课 · 合作 · 独立带组','学生独自做的第一个决定']
+ ['从讲师到教授','带到第一届毕业，职称和带组各自怎么走？','首聘 · 晋升 · 独立主持或共同指导','合照、聘书和签过字的排班表'],
+ ['工作以后','交班、安家和回去吃顿饭','带徒弟 · 社区服务 · 搬家','留给下一班的东西'],
+ ['末班车','回到小满桥','回信 · 留白 · 同一家人再来一次','这一生的纪念册']
 ];
 
 </script>
@@ -2121,7 +2434,9 @@ function daySlots(n){
 }
 const bookend=()=>g.week<=14&&ixDay()===0;
 const dateOpen=()=> !caseDay()&&(g.d>=99||g.plan.days.includes(ixDay()));
-const urgent=()=>g.pending.some(p=>p.places&&!p.met&&p.due===g.d+1);
+// schedule 按截止日排序，固定日事件可能让过期约定多留一天。
+const nextPromise=()=>g.pending.find(p=>p.places&&!p.met&&g.d<p.due);
+const urgent=()=>nextPromise()?.due===g.d+1;
 const hasReview=()=>g.hurdles.some(n=>n>=0);
 const hurdles=[
  ['跳过了条件',0,1,'先专注，再复盘'],
@@ -3317,7 +3632,7 @@ const familiar=x=>maxIx(x.uses);
 const knows=(x,thing)=>x.items.includes(thing);
 const mainRoad=x=>x.route!=='trade';
 const majorName=x=>majors[x.major]?.[1]||x.specialty||'岗位见习';
-const bondName={man:'小满',qi:'小齐',bei:'陆小北',min:'梁敏',lin:'林禾',zhou:'小周',yao:'许知遥'};
+const bondName={man:'小满',qi:'小齐',bei:'陆小北',min:'梁敏',lin:'林禾',zhou:'小周',yao:'许知遥',tang:'唐穗',chuan:'赵川',ren:'任青'};
 function newChild(seed,family=familyDraw(seed)){
  const [h,s,budget]=family;
  const temper=seed%5,style=matchOf[temper];
@@ -3405,6 +3720,7 @@ function chooseLife(z,reply){
 }
 function advanceJourney(dest){
  const x=g.life;x.pause=null;
+ if(dest==='homecoming'&&x.returnTerm)return backToEpilogue(x);
  if(dest==='hundred')return intoHundred(x);
  if(!detour(x,dest))arrive(x,dest);
 }
@@ -3562,7 +3878,7 @@ function schoolInheritance(x){
 function fromHundred(){
  if(g.stage!=='end')return false;
  const x=g.life||newChild(g.origin,[g.home.house,g.home.style,g.home.account]);
- if(!g.life){x.uses=[0,0,0,0];x.uses[matchOf[g.run.temper]]=1;}
+ if(!g.life){x.guide=g.guide!==false;x.uses=[0,0,0,0];x.uses[matchOf[g.run.temper]]=1;}
  x.style=g.method.id;x.combo=g.combo;x.dorm=g.dorm;x.temper=g.run.temper;
  x.score=g.tests.at(-1).total;x.major=g.ending.id;x.route='regular';
  x.home=Math.round(g.home.trust/10);x.cash=g.c;x.heart=clamp(Math.round((g.m+g.e)/20),10);
@@ -3620,7 +3936,8 @@ function chapterResult(x){
  const s=x.flags;
  const job=x.job||'河岸城';
  const stay=s.flip?'把五分钟交了出去':s.sharedEnd?'留下了半张纸':'按自己的步子走';
- const who=[];
+ const who=s.termChoice?termPeople(x):[];
+ if(x.career?.finalRole)who.push(...teamAfter(x));
  if(s.tableAtHome)who.push(tableAtHome[x.family[0]][3]);
  if(quietFriend(x))who.push('小满的消息停在「改天吧」。她照旧寄来了一张没有写字的明信片。');
  else if(s.release==='private')who.push('小满给你看过新做的节目单。你们没播的那几秒钟，她和妈妈自己留着。');
@@ -3640,7 +3957,7 @@ function tripCopy(x){
  const result=chapterResult(x);
  return {游戏:'这题不考 · 五分钟的去向',名字:g.name,局号:x.origin,家庭:[familyLook(x)[0],familyMode(x)[0],familyPocket(x)[0]],性格:natures[x.temper][0],
   走过的路:x.story.map(d=>[d.time,d.title,d.label,d.note,d.changes]),高三:x.school||x.score,手艺:skillNames.map((n,i)=>[n,grown(x,i)]),曾经留下:x.items,花掉的时间:x.spent,
-  去向:result.job,同行:result.who,最后的选择:result.stay,我的问题:x.words||'这题先空着'};
+  ...(x.flags.termChoice?{青年教师:termResult(x)}:{}),去向:result.job,同行:result.who,最后的选择:result.stay,我的问题:x.words||'这题先空着'};
 }
 
 </script>
@@ -4309,7 +4626,7 @@ station('postdoc',8,'博士后 · 两年项目',42,'出站时交给谁',x=>suitB
 
 station('faculty',9,'入职第一周 · 学院',50,'这十格先留给谁',x=>{
  const time=x.flags.fixed?8:7;
- return timePlan('每周 10 格，学院事务占 3 格。'+(x.flags.fixed?'签约时合并了轮值，腾回 1 格。':'')+'新老师在导师组协助指导。林禾来做本科毕设，小周的初稿也要有人看。经费要分两年到账。',time,[
+ return timePlan('首聘三年。每周 10 格，学院事务占 3 格。'+(x.flags.fixed?'签约时合并了轮值，腾回 1 格。':'')+'新老师在导师组协助指导。林禾来做本科毕设，小周的初稿也要有人看。经费要分两年到账。',time,[
   planItem('备第一门课',(x.flags.assistant?'助教经验 · 2 格':'3 格')+' · 课堂稳，学生会给你反馈',x.flags.assistant?2:3),
   planItem('跟现有课题组','有人帮你排入组手续 · 共享场地',2,'组'),
   planItem('独立起步，找校外伙伴','自己定方向 · 需要伙伴回应',3,'组'),
@@ -4366,7 +4683,7 @@ station('teacherAfter',9,'两周以后 · 周五傍晚',50,'没有你帮忙的�
  const s=x.flags;
  const brief=s.flip?'桌上有一张新记录。「老师，这一位同意公开等候时长。我多等了五分钟，没催他。排班那栏我干脆没印。」':s.took?'桌上有一张新的空白表。林禾夹了张便签，「老师，这一份也麻烦您帮我写一下说明。」':s.safe?'林禾自己约到了新受访者。旧表已经收好，她在信封外写了「只作撤回登记」。':'林禾换成整理公开资料。她没有再问，那张白纸该怎么办。';
  return dialogueBeat(brief,[
- answer('打开学院的聘期信','看看课和项目留下了什么','homecoming',s.teach?'课上有人开始举手了。最后一排也有。':'新学期的课表里，你第一次给自己留了一次听课。',{flag:{renew:!!((s.grant||s.group==='team'||s.listMade)&&s.teach&&!s.lateZhou)},item:s.flip?'林禾的新记录':s.took?'又一张空白表':'一张听课证'})
+ answer('翻到五月的指导日历','毕业之前，还有一次一起试讲的机会','termDesk',s.teach?'课上有人开始举手了。最后一排也有。':'新学期的课表里，你第一次给自己留了一次听课。',{item:s.flip?'林禾的新记录':s.took?'又一张空白表':'一张听课证'})
  ],{speaker:'门外的小周',quote:s.lateZhou?'「晚了两天，我改投了另一场会议。」':s.listMade&&s.flip?'「师弟也要那张表，我给他复印了十份。」':s.helped||s.took?'「老师，下一篇您什么时候有空？」':'「这次我先自己查一下。」'});
 });
 station('teamJob',10,'入职 · 跟班',49,'师傅给你留了个空位',x=>suitBoard(
@@ -4443,6 +4760,8 @@ station('writeBack',11,'16:40 · 小满桥',41,'这题不考',x=>({
 }));
 function endingNote(x){
  const s=x.flags;
+ if(x.career?.finalRole)return termResult(x).首聘+'。'+lastPostText(x);
+ if(x.position==='teach'&&s.termChoice)return termResult(x).首聘+'。'+termJobs[s.termChoice][2]+(s.termTable?'那张小票还夹在日历里，三个人，三双筷子。':s.termGift?'下一届翻开交接簿，看见你留的那一页。':'星期五回家，果然有人在站台等你。');
  if(x.position==='teach')return (s.renew?'第二聘期的课表已经发来了。':'课程暂时续开一年，聘期还要再评。')+
   (s.flip?'林禾后来去了社区调研站。她会自己决定，什么时候把笔放下。':s.took?'林禾后来转去整理公开材料。第二次访谈，她没有再请你旁听。':'小周决定把那篇摘要再放一周。')+
   (s.independent?'博士后时留下的那份说明，成了课上第一份讲义。':'');
@@ -4450,6 +4769,742 @@ function endingNote(x){
  return '合同再续三年。'+(s.receipt?'那张副联贴在新人培训册里。':s.flip?'当月少了 200 元奖金。你把那张橘色糖纸夹在了工作证里。':s.sharedEnd?'那年你替了一回周六班。后来你们互相留着一份轮班表。':s.return?'新来的同事也会开两联单了。':'第二天，A001 又是郑阿姨。');
 }
 station('last',11,'终点站 · 离车之前',-2,'五分钟的去向',x=>({kind:'end',body:endingNote(x)}));
+
+</script>
+<script>
+"use strict";
+// 河岸学院的聘约和评价方式都是本作故事设定。首届学生由导师组共同指导。
+// 章节直达只提供标明出处的三种前情，长篇路线始终沿用原本的人与物。
+const termStarts=[
+ ['助教出身','第一门课少用 1 格，带着助教手册。',2,'助教手册',{assistant:true}],
+ ['和同门约好分工','独立起步时梁敏能来帮忙，轮值合并能多排 1 格。',1,'空白分工表',{liang:'yes',fixed:true}],
+ ['带着博后课题回来','独立交接过课题，保留一份可供复做的说明。',0,'博士后交接说明',{independent:true}]
+];
+function beginTerm(i,seed){
+ const [name,,style,item,flags]=termStarts[i];
+ beginJourney(seed);
+ const x=g.life;
+ Object.assign(x,{position:'teach',style,major:8,specialty:'公共事业管理',paper:5,work:2,craft:2,five:1,man:2,study:10,uses:[2,2,2,2]});
+ x.uses[style]=5;x.job=roleLabel(x);
+ Object.assign(x.flags,flags,{degree:'博士',doctoral:true,termStart:true});
+ x.items.push('站牌草图',item);
+ x.story.push({id:'termStart',time:'九月 · 河岸学院',part:9,image:50,title:'章节直达 · 青椒篇',label:name,note:'你刚拿到办公室的钥匙。首聘三年，先跟导师组一起带两位学生。',changes:[item]});
+ arrive(x,'faculty');
+}
+// 1.0.1 的尾声已结算。把尾声暂存于另一本日记，续篇结束按原顺序放回，避免重复送礼、扣时或改写留言。
+function canResumeTerm(save){
+ const x=save?.life;
+ return save?.stage==='journey'&&x?.position==='teach'&&!x.flags.termChoice&&!x.returnTerm&&
+ ['homecoming','studio','writeBack','last'].includes(x.at)&&x.story.some(r=>r.id==='teacherAfter');
+}
+function resumeTerm(save){
+ if(!canResumeTerm(save))return false;
+ g=JSON.parse(JSON.stringify(save));
+ const x=g.life,n=x.story.findIndex(r=>r.id==='teacherAfter');
+ const pending={at:x.at,pause:x.pause,echo:x.echo,tail:x.story.splice(n+1),restore:{},flags:{},words:x.words};
+ x.returnTerm=pending;
+ x.story[n].label='翻开学院的阶段反馈';
+ // 旧格式只在尾声的 changes 中存了实际增量（可能碰到上限）。先退回搬家当天的变化。
+ const family=pending.tail.find(row=>row.id==='homecoming');
+ if(family){
+  for(const change of family.changes){
+   for(const k of ['man','heart','home']){
+    const key=(statName[k]||bondName[k])+' ';
+    if(!change.startsWith(key))continue;
+    const d=Number(change.slice(key.length));
+    if(Number.isFinite(d)){x[k]-=d;pending.restore[k]=d;}
+   }
+   if(change.startsWith('收好「')&&change.endsWith('」')){
+    pending.restore.item=change.slice(3,-1);
+    x.items=x.items.filter(it=>it!==pending.restore.item);
+   }
+  }
+ }
+ for(const k of ['relinked','tableAtHome','written'])if(k in x.flags){pending.flags[k]=x.flags[k];delete x.flags[k];}
+ x.words='';
+ x.echo=null;x.pause=null;delete x.flags.renew;
+ arrive(x,'termDesk');return true;
+}
+function backToEpilogue(x){
+ const t=x.returnTerm;
+ delete x.returnTerm;
+ const homeRow=t.tail.find(row=>row.id==='homecoming');
+ if(homeRow){
+  homeRow.changes=applyLife(x,t.restore);
+  if(t.echo?.id==='homecoming')t.echo=homeRow;
+ }
+ Object.assign(x.flags,t.flags);x.words=t.words;
+ x.story.push(...t.tail);arrive(x,t.at);x.pause=t.pause||null;
+ x.echo=t.at==='homecoming'&&!t.pause?null:t.echo;
+}
+// 门诊日的三行可以自由替换。只在交出时间表时消耗「五分钟」，预览不会改变人物能力。
+function studioPlan(x,p=x.picks){
+ const f=x.flags;
+ const lin=!!(f.flip||f.safe||x.lin>=3);
+ const zhou=!!(f.listMade||f.prompt&&f.host||x.zhou>=3);
+ const readyL=lin?'她能解释为什么有一页空白。':f.took?'上次是你替她写了说明。':'她还没有独自讲过这页。',
+ readyZ=zhou?'他能拆开两组不同的分母。':f.helped||f.took?'他带来的新稿还在等你的红笔。':'他还缺一次把话讲完的机会。';
+ const rows=[
+  ['林禾','本科毕设答辩',readyL,[
+   ['让她自己试讲',0,lin?'能独立说明撤回':'先换成公开时刻表'],
+   ['你来扮演评委',f.door||lin?1:2,'陪练到能自己回答'],
+   ['你整理一份模板',1,'按模板通过，保留教案']]],
+  ['小周','应聘实务岗',readyZ,[
+   ['让他自己演示',0,zhou?'能当场拆分两列':'先投一份基础简历'],
+   ['陪他演一次面试',f.host||zhou?1:2,'亲口讲清两个分母'],
+   ['你出具实习评语',1,'按推荐材料投递，留下合作记录']]],
+  ['你','晚上六点以前','剩下的时间留给自己。',[
+   ['回家吃顿饭',0,'心气 +2，留着家里的约定'],
+   ['请同事来听课',1,'课堂记录，备好教学材料'],
+   ['把方案交给同事复做',f.group==='team'||f.independent?1:2,'留下一份项目复做报告']]]
+ ];
+ const choices=rows.map((_,j)=>p.find(i=>Math.floor(i/3)===j));
+ const cost=sum(choices.map((i,j)=>i==null?0:rows[j][3][i%3][1]));
+ const limit=3+Number(x.extra);
+ const issue=cost>limit?'超出 '+(cost-limit)+' 格，换个安排'+(x.five&&!x.extra?'或用五分钟':''):choices.some(i=>i==null)?'每一行选一种安排':'';
+ return {lin,zhou,rows,choices,cost,limit,issue};
+}
+function assignStudio(i,x,z){
+ if(i===9&&x.five>0){x.extra=!x.extra;return true;}
+ if(Number.isInteger(i)&&i>=0&&i<9){
+  const p=x.picks,clear=p.includes(i);
+  x.picks=p.filter(n=>Math.floor(n/3)!==Math.floor(i/3));
+  if(!clear)x.picks.push(i);
+  return true;
+ }
+ const {lin,zhou,choices,cost,issue}=studioPlan(x);
+ if(i!==10||issue)return false;
+ const [a,b,c]=choices,L=a===1||a===0&&lin,Z=b===4||b===3&&zhou;
+ const note=(L?'林禾说，「我想自己讲那张白纸。」':a===2?'林禾把你的模板夹在讲稿后面。':'林禾找来一摞公开时刻表。')+
+  (Z?'小周把两列数分开，收起了你递过去的笔。':b===5?'小周把推荐评语单独装了一个文件袋。':'小周先删掉了那张讲不清的图。')+
+  (c===6?' 你赶上了晚饭。家里人还保留着那个习惯，盛汤时给你避开葱花。':'')+(cost<=1?' 空出两个时段，你在操场上慢慢走了两圈。':'');
+ const names=choices.map((n,j)=>z.desk.rows[j][3][n%3][0]);
+ return chooseLife(z,answer(names.join('、'),'','linTalk',note,[
+  {flag:{linOwn:L,zhouOwn:Z,template:a===2,reference:b===5,termHome:c===6,lessonVisit:c===7,replica:c===8},
+   lin:L?2:0,zhou:Z?2:0,heart:(c===6?2:-1)+Number(cost<=1),item:[c===6?'一张沾了汤的车票':c===7?'课堂听评记录':'复做报告']},
+  cost>3?{five:-1,spend:'多陪一轮试讲'}:{}
+ ]));
+}
+station('termDesk',9,'第一年 · 五月',52,'两把椅子，一张时间表',x=>({
+ kind:'clinic',body:'答辩和面试排在同一个周五。你只剩三格答疑时间。你教过的办法，会让他们少占用一格，甚至自己上场。',desk:studioPlan(x),linger:true,on:assignStudio
+}));
+station('linTalk',9,'第一年 · 答辩日',52,'她把那一页留白了',x=>{
+ const f=x.flags;
+ const intro=f.linOwn?'林禾主动翻到那一页。「撤回的采访没有进入分析。后来能用的材料，我另写了范围。」':f.template?'她照着模板念完了缺访说明。评委追问时，她看了你一眼。':'她用两张公开时刻表完成了毕设。有人问，等车的几分钟有没有被浪费？';
+ return pause(intro+' 屏幕上的图只画了两条路。她把话筒递向台下。',[
+  answer('把话筒轻轻推回去',f.linOwn?'给她留一段完整的回答':'她会先说出自己还不知道什么','zhouOffer',
+   f.linOwn?'「我总在这里等我姐姐。那几分钟谁都别替我省掉。」她把图例里的「损失」改成了「停留」。':'「我没有问过每个等车的人。」她把「浪费」擦掉，改成了「还不知道」。台下有人跟着低头改了笔记。',
+   {lin:1,flag:{linSpoke:true,legend:f.linOwn?'停留':'还不知道'},item:'改过图例的路线图'}),
+  answer('请评委换个问法','一起守住边界 · 留下课堂案例','zhouOffer',
+   '「只看这张图，我们能说到哪儿？」她说，只能算出到站的时间。下一届的课堂上，你把这句话写在题目最上面。',
+   {flag:{classCase:true},item:'一道换了问法的题'}),
+  answer('把地图投出来，让大家各画一条路','多留十分钟 · 心气 −1，走进社区的契机','zhouOffer',
+   '光是前两排，就有七种回家路线。林禾把地图卷起来。「社区图书馆能借去展一周吗？我只带空白底图。」',
+   {heart:-1,lin:1,flag:{blankMap:true},item:'七条回家路的空白底图'})
+ ],{speaker:'评委席',quote:'「你怎么知道，站台上的人都想早一点走？」'});
+});
+station('zhouOffer',9,'第一年 · 招聘会最后一天',50,'简历上有两行空着',x=>{
+ const f=x.flags,prepared=f.zhouOwn;
+ const from=f.lateZhou?'改投的会议回了信。':f.listMade?'他把那张五问表贴在电脑背面。':f.prompt?'他把分母那一列涂成了蓝色。':'他把电脑转向你。';
+ return dialogueBeat(from+(prepared?'小周演示完怎么分开两批问卷，拿到了实践岗的复试机会。':f.reference?'推荐材料递了进去。对方想多看一个他自己做的例子。':'简历过了第一轮，但对方想听他当场拆一张表。')+' 组里的项目也缺人，周五就要报名单。',[
+  answer('先把他的周五空出来','他可以赶上复试 · 项目另找人手','termPhoto',
+   prepared?'小周讲到第二页时，面试官把笔放下了。「这张表，可以教教我吗？」':'小周没能当场答完。两天后，他把重做的表寄回去，接到了一份试岗邀请。',
+   {zhou:2,flag:{zhouPath:prepared?'job':'trial'},item:'一张划掉了名字的值班表'}),
+  answer('问他愿不愿意做有报酬的交接','由他自己决定 · 交接后再离组','termPhoto',
+   prepared?'他说想去上班，只能讲周四那一场。周五，接手的人拿着他录的演示独立跑通了。':'他说想先跟一轮项目。你们写下了结束的日期和工钱。半个月后，最后一行按时打了勾。',
+   {zhou:1,flag:{zhouPath:prepared?'job':'project',passedOn:true},item:'一页写了截止日的分工表'}),
+  answer('陪他找一张能公开演示的新表','心气 −1 · 他能带走自己的作品','termPhoto',
+   '小周把演示里的名字全换成公交站。两周后，他发来一张工牌照片。背面有五行小字，是自己列的检查清单。',
+   {heart:-1,zhou:2,flag:{zhouPath:'job',zhouSample:true},item:'小周的公交演示表'})
+ ],{speaker:'小周',quote:'「老师，我想早点工作。我妈一直以为，读到这儿就得接着读下去。」'});
+});
+station('termPhoto',9,'第一年 · 六月二十日',53,'第一张合照',x=>{
+ const f=x.flags;
+ const photo=knows(x,'半包山楂片')?'小周把半包山楂塞进你手心。你忽然想起一年级的陆小北。今天这半包，倒是凉的。':'小周把半包山楂塞给你。「拿着吧，照相就知道手往哪儿放了。」';
+ return pause('林禾和小周都毕业了。你帮他们把帽穗理好，习惯性地退到镜头外。林禾又跑回来，一把拉住你的袖口。'+(f.zhouPath==='project'?'「交接完了，再站过来一点！」':''),[
+  answer('挤到他们中间','把照片放进旧书包','termDirection',photo+' 照片背后，两个人写着「老师的第一届」。',
+   {heart:2,item:['第一届的合照','另一半山楂片'],flag:{classPhoto:true}}),
+  answer('请路过的保安师傅也一起拍','总替大家拍照的人，这次也在里面','termDirection','师傅匆匆摘了帽子。快门响时，他的帽檐还在往上翘。晚上他把洗好的照片塞到门房玻璃下面。',{item:'门房玻璃下的合影',home:1,flag:{guardPhoto:true}}),
+  answer('多拍一张，寄回家','家里人的回音 · 心气 +1','termDirection',
+   ['面馆的收银台边多了一张照片。饭点忙，有人把菜单价格压在了你脸上。','家里在倒班表旁钉了张照片。难得两个人同时回了句「看到了」。','外婆问了三次，你旁边的两个孩子都找到地方住没。','爸爸把最厚的一本辞典挪开，空出相框的位置。','搬了几次家一直没挂的钉子，今天有用了。','家里的行李箱打开，照片就露出一角。原来他们也带着你去出差。'][x.family[0]],{item:'寄回家的毕业照',heart:1,home:2,flag:{sentPhoto:true}})
+ ],{speaker:'林禾',quote:'「老师，我们是您带的第一届呀。您站中间。」'});
+});
+const leadChoices=['课程','研究','共建'];
+station('termDirection',9,'第二年 · 九月',50,'那门课谁来接',x=>{
+ const f=x.flags;
+ return dialogueBeat('河岸学院的首聘期还剩两年。期末档案限两份，一份要能看出你教过什么，另一份可以是研究或共同完成的事。这学年只有一间活动室。',[
+  answer('试开一门能走出教室的课','把学生的提问做成新课 · 课堂少做一步','termVisitor',
+   f.classCase?'你把当年换过问法的那道题搬上黑板。前排问，为什么要替别人决定终点？':'你用粉笔画了两条路。后排有个同学举手，「老师，车几点来？」',{flag:{lead:0}}),
+  answer('组一个小组，重做自己最得意的结果','试独立带组 · 项目少做一步','termVisitor',
+   f.independent?'博后时带走的交接说明终于派上了用场。新同事照着做，在第三步打了个大问号。':'学生说，从第一张表开始，就无法把你的结果重新做出来。你拉来另一把椅子。',{flag:{lead:1}}),
+  answer('把教室借给附近的晚班居民','一起画末班车地图 · 共建少做一步','termVisitor',
+   f.blankMap?'林禾寄来一卷空白底图。原来的访谈一份也没带过来。':'第一位来的人把椅子翻过来。「帮忙看看，上次是谁往这儿粘了块糖？」',{flag:{lead:2}})
+ ],{speaker:'办公室门口',quote:f.termHome?'「周三留着，家里还等你回来吃饭。」':'「冷水壶谁的？如果没人认领，就拿它来浇花。」'});
+});
+// 旧人来信根据此前的组队、求职、交接和家庭选择变化。各条来信有不同的代价和可借的牌。
+function visitLetter(x){
+ const f=x.flags;
+ if(f.lead===0&&f.linSpoke)return ['林禾','她把写着「'+f.legend+'」的图寄回来了。「这次可以只给这个班看。讲完能把复印件收回来吗？」','投影空白图，请她亲自讲一次','她把地图背面的名字折进去。下课后，教室里少了半盒彩笔。','一页空白图',3];
+ if(f.lead===1&&f.liang==='yes')return ['梁敏','「你的第三步我试了两遍，还是不对。周四有空吗？只看公开例子。」','先交换一份可重做的例子','她关了共享屏幕。「我一直记得，你等我自己把那张表打开。」','同门的校对单',0];
+ if(f.lead===1&&f.liang==='no')return ['学院平台','梁敏的公函仍旧写着「不开放合作」。校内还有一场匿名复做会，今晚收件。','把材料缩到可以公开的一页','有人在第三行发现单位漏换了。回函没有署名，你把正确的单位补了上去。','匿名校样',0];
+ if(f.lead===2&&f.zhouPath==='job')return ['小周','「周四我轮晚班。末班车那张图，能不能也画上临时停靠点？我下班就来。」','下班去和他一起坐一趟','司机指了条冬天才绕行的路。你们把月份写在铅笔线旁边。','冬天的班次表',1];
+ if(f.lead===2&&x.bei>0)return ['陆小北','「图上那个站，修路以后挪了。来不来？铺子里还有打气的。」','到旧站看看','你们找到了压在广告纸下的停靠通知。小北背面画了个歪歪扭扭的绿书包。','修车铺的路线图',1];
+ if(f.passedOn||f.zhouSample)return ['小周',(f.zhouPath==='project'?'他整理交接旧稿，寄来一份新做的演示。':'他从新单位寄回一份演示稿。')+'开头列着什么可以用、什么不能用。只给这一期的同学演示。','跟他一起把示范重新讲一遍','讲到两个分母时，他停了一下，让最后一排的人先说。','一份有期限的演示',2];
+ return ['教务员','「今晚开放最后一间教室。要是还想听听同学怎么说，我把钥匙搁在值班室。」','再听一次学生的意见','一个同学交来一张白纸。背面有字，「能不能下课前五分钟再说一次作业？」','反面的留言',2];
+}
+station('termVisitor',9,'第二年 · 周四晚上',55,'没来得及关的灯',x=>{
+ const [who,q,label,reply,gift,k]=visitLetter(x);
+ return pause(q+' 但今天也答应了家里，饭前到。',[
+  answer(label,'带回一张「'+skillNames[k]+'」牌 · 心气 −1','termBoard',reply,{heart:-1,item:gift,flag:{guest:{k,gift},zhouPresented:gift==='一份有期限的演示'}}),
+  answer('说一声改天，按时回家','心气 +2 · 晚饭后能多出一张牌','termBoard',
+   x.flags.termHome?'你刚落座，筷子已经递到了手里。家里人连「今天怎么这么早」都懒得问了。':'你在玄关蹲了很久才脱下鞋。有人拿来一双洗得发白的拖鞋。「回来就快吃，别忙着解释。」',
+   {heart:2,home:1,flag:{rested:true}}),
+  answer('写好分工，请轮值同事接力','递出工作交接单 · 留下共建记录','termBoard','群里过了很久才回了一个「好」。隔天你照约替对方上了一节早八。',{heart:-1,flag:{cohost:true},item:'签过字的轮值单'},x.flags.group==='team'||x.flags.passedOn?'':'需要入组协作或做过交接')
+ ],{speaker:who,quote:'还有一盏灯亮着。'});
+});
+station('termBoard',9,'第二年 · 学期末',52,'把钥匙交给下一组',x=>{
+ const f=x.flags;
+ const hand=f.guest||(f.listMade?{k:0,gift:'小周的五问表'}:f.linSpoke?{k:3,gift:'林禾的图例'}:rideGift(x));
+ return suitBoard('你把最多的时间留给了「'+leadChoices[f.lead]+'」。这项少走一步。每件办成的事都能装进聘期档案。'+(f.rested?'昨晚休息过，今天多一张牌。':''),
+  3+Number(!!f.rested),[
+   errand('让后排试讲',4-Number(f.lead===0),'教学 · 获得学生回评',{flag:{termClass:true},item:'试讲前后的两张教案'},{heart:-1},'lin'),
+   errand('让新同事复做',4-Number(f.lead===1),'研究 · 项目得到复核',{flag:{termStudy:true},paper:2,item:'第二个人的复做记录'},{}),
+   errand('把车站图交班',3-Number(f.lead===2),'共建 · 留下轮值名单',{flag:{termService:true},work:1,item:'交给下一组的钥匙'},{} ,'zhou')
+  ],d=>answer('关灯之前','','termFile',
+   d[0]?'最后一排的同学站到台前，第一件事是转身把字写大了一倍。':d[1]?'这回别人用自己的电脑也得到了相同结果。':d[2]?'临走有人提醒你，明天换他来开门。':'桌上的东西没有做完。你在日历上圈出下次可以接着干的半天。'),
+  {gift:hand});
+});
+// 用过程里实际获得的材料组成候选集。学生的毕业作品、访谈原件都不进入教师自己的成果栏。
+function termPapers(x){
+ const s=x.flags,docs=[];
+ const add=(kind,title,detail)=>docs.push({kind,title,detail});
+ if(s.termClass)add(0,'试讲前后的教案','同学试讲，教案第二版把最后一道例题拆开了。');
+ if(s.lessonVisit||s.teach||s.template||s.classCase)add(0,s.lessonVisit?'课堂听评记录':s.classCase?'换过问法的课堂案例':s.template?'空白说明模板':'第一门课的备课本',s.lessonVisit?'同事听了整堂课，附有签过名的建议。':knows(x,'写着「阈」的黄便签')?'黄便签还在，后排说字太小的那一页已改过。':'自己留下的讲义，附有一次修改说明。');
+ if(s.termStudy||s.replica)add(1,s.termStudy?'第二个人的复做记录':'院内复做报告','把重做的条件和新发现的差异一起交代清楚。');
+ if(s.grant)add(1,'项目进度与申请记录','按里程碑说明本期做过的工作，不作获批证明。');
+ if(s.termService||s.cohost)add(2,s.termService?'站点图交接簿':'签过字的轮值单','看得出这一班由谁接手，下一班从哪里继续。');
+ if(s.passedOn||s.listMade||s.reference||s.group==='team')add(2,s.passedOn?'有起止日的交接表':s.listMade?'导师组五问自查表':s.reference?'岗位实习指导记录':'导师组协作记录','只提交自己的指导与分工，学生原稿留在他们手里。');
+ return docs;
+}
+function readFileSet(x,p=x.picks){
+ const docs=termPapers(x),items=p.map(i=>docs[i]);
+ const has=k=>items.some(d=>d.kind===k);
+ const need=[...(!has(0)?['一份教学记录']:[]),...(!has(1)&&!has(2)?['一份研究或共建记录']:[])];
+ const pass=!need.length,aim=has(1)?'研究':has(2)?'共建':'教学';
+ return {docs,items,need,pass,aim};
+}
+station('termFile',9,'第三年 · 首聘考核',54,'档案袋只能装两份',x=>({
+ kind:'folio',body:'河岸学院的约定是一份教学记录，另加一份研究或共建记录。最多交两份。档案不齐也能交，可以申请补评或另选去处。',folder:readFileSet(x),
+ on(i,state,z){
+  const a=state.picks,files=z.folder;
+  if(i===9){
+   const selected=files.items.map(d=>d.title);
+   if(!a.length&&files.docs.length)return false;
+   return chooseLife(z,answer(selected.join('、')||'递交空档说明','','termReply',
+    files.pass?'两份都收下了。人事老师把回执翻过来，让你在背面写一句，下一学期想做什么。':'缺的那一栏用铅笔画了个圈。你收到了补评邀请。',
+    {flag:{fileSet:selected,firstPass:files.pass,missing:files.need,fileAim:files.aim,renew:files.pass}}));
+  }
+  if(!files.docs[i])return false;
+  if(a.includes(i))state.picks=a.filter(n=>n!==i);
+  else if(a.length<2)a.push(i);
+  else return false;
+  return true;
+ }
+}));
+station('termReply',9,'第三年 · 四月',54,'回执背面的两行字',x=>{
+ const s=x.flags;
+ if(s.firstPass)return dialogueBeat('首聘考核通过了。你用教学和'+s.fileAim+'两份记录，换来一份续聘邀请。这周五以前要回信。学院说，愿意自己把小组带下去的老师，要有同事复做过的记录，还要有学生能独立试讲或演示。',[
+  answer('把信带回去，想好再签','去留由你决定','termChoice','新课表上，还没有人替你写下名字。')
+ ],{speaker:'办公室电话',quote:'「先别急着签。你自己想留下来做什么？」'});
+ return dialogueBeat('首轮待补。缺'+s.missing.join('和')+'。河岸学院愿意续开一学年，给你一次补评机会。河岸社区也在招实践课负责人。',[
+  answer('接受一年的补评期','再排三格 · 把缺的那件事做完','termReturn','你把需要补的那一栏摊在桌上。',{flag:{extension:true}}),
+  answer('不再等下一轮','放弃补评 · 认真安排交接和新工作','termChoice','回信发完，早晨七点的闹钟还在重复。你把它往后拨了半小时。',{flag:{declineReview:true}})
+ ],{speaker:'同事给你留了张纸条',quote:'「那门早八，我可以跟你对调一次。」'});
+});
+// 补评页面、提示条和送审共用一份缺项判定，休息也可以提交，但会显示后果。
+function reviewGaps(x,p=x.picks){
+ return x.flags.missing.filter(need=>need==='一份教学记录'?!p.includes(0):!p.includes(1)&&!p.includes(2));
+}
+station('termReturn',9,'补评年 · 三个下午',50,'缺的那一栏',x=>{
+ const s=x.flags;
+ return timePlan('还缺'+s.missing.join('和')+'。去年通过的部分可以保留。只剩这三个下午，仔细看每件事会留下什么。',3,[
+  planItem('和同事互听两次课','补教学 · 形成新旧教案对照',2),
+  planItem('请新组独立复做一次','补研究 · 留下一份复做记录',s.independent?1:2),
+  planItem('把实践课交给社区试讲','补共建 · 新老师签收了活动册',1),
+  planItem('给自己留一个周五','心气 +2 · 不产生评审材料',1)
+ ],p=>{
+  const pass=reviewGaps(x,p).length===0,added=p.filter(i=>i<3).map(i=>['新旧教案对照','新组的复做记录','社区活动册签收单'][i]);
+  return answer('补评 · '+(added.join('、')||'留了一个周五'),'','termChoice',
+   pass?'这次通过了。四年前拿到钥匙时，你都没发现楼下那棵树也开花。':'补评仍未通过。学院把交接排到了七月，社区那边也发来了两个岗位的说明。',
+   {flag:{renew:pass,supplement:added},item:added,heart:p.includes(3)?2:0});
+ },{button:'递交补评',linger:true,tip:p=>{
+  const left=reviewGaps(x,p);
+  return !p.length?'按缺项补做，已经通过的记录会保留。':left.length?'还缺'+left.join('和')+'。现在交将不续聘。':'已补齐，提交后会收到续聘邀请。';
+ }});
+});
+function canLead(x){
+ const s=x.flags;
+ return !!(s.renew&&(s.termStudy||s.replica||s.supplement?.includes('新组的复做记录'))&&(s.linOwn||s.zhouOwn||s.zhouSample||s.zhouPresented));
+}
+const termJobs={
+ teach:['河岸学院 · 青年教师','下课铃响以后','第二聘期的第一堂课，你把讲台上的粉笔盒放到了最后一排。'],
+ lab:['河岸学院 · 青年教师与课题组负责人','第三把钥匙','组里的第三把钥匙挂在门口。谁先到，谁来写第一个问题。'],
+ town:['河岸社区 · 实践课负责人','下车就是教室','新教室设在社区图书馆。半面窗都是公交站，讲到一半还能听见人报站。'],
+ city:['城市交通站 · 公众教育专员','第十七站','第一次跟完末班车，你把一块能擦写的路线板挂在了候车室。']
+};
+station('termChoice',9,'回信截止日 · 16:25',55,'这次，要不要留下来',x=>{
+ const s=x.flags;
+ const offer=(id,label,hint,note)=>answer(label,hint,'termKeys',note,{set:{job:termJobs[id][0]},flag:{termChoice:id}});
+ const list=s.renew?[
+  offer('teach','续聘，把那门课教下去','留在学院 · 和导师组继续带学生','你删掉了教学日历里一条老规矩。「迟到的人先说原因」改成了「进来有位置」。'),
+  {...offer('lab','留下独立带组','自定小组节奏 · 接下带人的责任','第一份组内约定只有一页。第一行是「怎样拒绝一件做不完的事」。'),lock:canLead(x)?'':'需要复做记录，还要有人能独立试讲或演示'}
+ ]:[];
+ list.push(offer('town','去社区办一门长期实践课',s.renew?'谢绝续聘 · 交回钥匙':'带着课程经验去新教室','图书馆的人问黑板要多大。你说，能让最后一排看清就行。'));
+ if(!s.renew||s.lead===2)list.push(offer('city','去公交站做公众教育','离开学院 · 重新走一遍老路线','你在新工牌背面画了两条线，一条过桥，一条穿巷。'));
+ return pause((s.renew?'续聘书已经摆到你面前。':'这次不续聘，学院会安排共同导师接手。')+'窗外正好有一辆 16 路靠站。下一学年，你希望别人在哪儿找到你？',list,
+  {speaker:'小周发来一张照片',quote:'「老师，那天你给我空出来的椅子，还在吗？」'});
+});
+station('termKeys',9,'交接那天 · 傍晚',55,'多留一双筷子',x=>{
+ const s=x.flags,stay=['teach','lab'].includes(s.termChoice);
+ const hand=stay?'你把备用钥匙交给轮值同事。':'核对完最后一项，你把名册交还共同导师，钥匙落进铁盒里，响了两声。';
+ const paper=s.listMade?'那张五问表':s.linSpoke?'你写的提问示例':'一沓空白便签';
+ const bridge=stay?'第二聘期 · 职称与团队':x.returnTerm?.at==='last'?'翻回原来的结尾':'回到自己的日子';
+ const next=stay?'rankDoor':'homecoming';
+ return pause(hand+' 已经毕业的两个人约你去校门口吃卤味。小周把青椒全拨到自己碗里。林禾从筷筒里多抽了一双，放到你平时坐的位置。',[
+  answer('把凳子拉过来，跟他们吃完','留到末班车 · '+bridge,next,
+   '你刚说「下次交稿」，两个人就笑了。「老师，我们已经毕业了。」这一顿饭，谁也没打开电脑。',{flag:{termTable:true},item:'三个人的卤味小票',heart:2}),
+  answer('把'+paper+'留给下一届','交给共同导师 · '+bridge,next,
+   '等车的时候，有人从楼上喊你。「老师，您忘了拿包！」你往回跑。第一次有人替你按住电梯。',{flag:{termGift:true},item:'交接簿的最后一页'}),
+  answer('接起家里的电话，先往车站走','回家过周末 · '+bridge,next,
+   knows(x,'另一半山楂片')?'你从口袋里摸到另一半山楂片。电话那头没有催，只问了一句，「这次换我来接你，好不好？」':'电话里有筷子碰到碗沿的声音。对方没挂，你也没挂。你们听着彼此走了五分钟。',{flag:{termCall:true},home:2})
+ ],{speaker:'林禾',quote:'「等您一会儿怎么了？我们又不赶这班。」'});
+});
+function termPeople(x){
+ const s=x.flags;
+ const a=s.linSpoke?'林禾在社区调研站带实习生。遇到不愿回答的问题，她会自己把笔放下。':s.blankMap?'林禾把空白地图铺在图书馆，每周有人来加一条线。':'林禾去了公共资料室。她把每张图的适用范围写在最上面。';
+ const b={job:'小周上班了。临近下班收到的那份表，他决定明早再看。',trial:'试岗期结束，小周留在了实践岗。他说，面试时那张没答完的表现在会讲了。',project:'小周按约定结束了项目。接手的人第一次自己跑通时，他已经坐上回家的车。'}[s.zhouPath];
+ return [a,b];
+}
+function termResult(x){
+ const s=x.flags;
+ const review=s.firstPass?'首聘通过':s.declineReview?'选择不参加补评':s.renew?'补评通过':'补评后未续聘';
+ return {首聘:review,送审:s.fileSet,补评材料:s.supplement||[],续聘邀请:s.renew,接受续聘:['teach','lab'].includes(s.termChoice),首聘去向:termJobs[s.termChoice][0],去向:x.job,学生去向:termPeople(x),...(x.career?.finalRole?{职称与团队:careerCopy(x)}:{})};
+}
+
+</script>
+<script>
+"use strict";
+// 河岸学院的两轮职称评价与课题组岗位分开记录。职业项目经费只用校内额度，与个人零钱分账。
+const ranks=['讲师','副教授','教授'];
+const tracks=['教学为主','教学科研'];
+const groupMembers=[
+ {key:'tang',name:'唐穗',post:'硕士生',request:'我能跑现场，想试着给别人上一次课。',skill:[2,0,1],wish:2},
+ {key:'chuan',name:'赵川',post:'硕士生',request:'我会核表，想亲自走一趟夜班路线。',skill:[1,2,0],wish:0},
+ {key:'ren',name:'任青',post:'青年同事',request:'课我来上过了。能把核验方法教给我吗？',skill:[0,1,2],wish:1}
+];
+const groupTasks=['跑现场','独立核验','试讲新课'];
+const dutyOf=(x,key)=>x.career?.[key];
+const postName=(rank,role)=>'河岸学院 · '+ranks[rank]+(role==='lead'?' · 课题组负责人':role==='share'?' · 共同指导':role==='handover'?' · 课程教师':'');
+const carryPost=(x,add,set={})=>({set:{career:{...x.career,...add},...set}});
+const inOffice=(id,chapter,time,image,title,read)=>station(id,9,time,image,title,x=>({chapter,...read(x)}));
+const rankAim=x=>dutyOf(x,'track')===0?2:1;
+const hired=x=>['teach','lab'].includes(x.flags.termChoice);
+// 直达只注明开场条件，不给玩家补写并未做过的选择。
+const secondTermStarts=[
+ ['共同指导的讲师','教案已改过两轮。先和同事带学生，也能再申请主持项目。'],
+ ['刚接手小组的讲师','研究已由同事复做。你是负责人，职称还要另行申请。']
+];
+function beginSecondTerm(i,seed){
+ beginTerm(i===1?1:0,seed);
+ const x=g.life,alone=i===1,s=x.flags;
+ const termChoice=alone?'lab':'teach';
+ Object.assign(s,{termChoice,renew:true,firstPass:true,teach:true,secondStart:true,
+  termClass:!alone,termService:!alone,termStudy:alone,linOwn:true,linSpoke:true,legend:'停留',zhouPath:alone?'job':'trial',
+  zhouOwn:alone,group:alone?'solo':'team',termTable:true,lead:alone?1:0});
+ s.fileSet=[0,alone?1:2].map(k=>termPapers(x).find(d=>d.kind===k).title);
+ x.job=termJobs[termChoice][0];x.tang=x.chuan=x.ren=0;x.lin=3;x.zhou=alone?3:1;
+ x.items.push('第一届的合照','三个人的卤味小票');
+ x.story=[{id:'secondStart',time:'第二聘期 · 九月',part:9,image:56,title:'章节直达 · 职称与带组',label:secondTermStarts[i][0],note:'前情设定，首聘已通过。林禾和小周已经毕业，你回到河岸学院。',changes:[]}];
+ arrive(x,'rankDoor');
+}
+inOffice('rankDoor','评职称','第二聘期 · 九月',56,'在名字前面，还是后面',x=>{
+ const s=x.flags;
+ const call=s.termTable?'翻开工牌套，第一届学生那晚的卤味小票还在。':s.termCall?'上学期回家以后，冰箱里总放着你爱吃的那碗菜。':'下一届把你留的那页纸贴到了办公室墙上。';
+ const enter=track=>answer(tracks[track]+'型',track?'改一门课，再让外组把方法做一遍':'改一门课，再请隔壁班试一学期','rankPlan',
+  track?'你把旧电脑里叫「最终版」的文件夹打开。里面还有三个最终版。':'你翻到后排同学交的匿名纸条。上面只有一句，「老师，这次我看清了。」',
+  carryPost(x,{track,rank:0,hadGroup:s.termChoice==='lab'}));
+ return dialogueBeat(call+' 这一年要带一个新生班。到学年末，学院评副教授，你可以拿一件亲手做过的事跟同行谈。'+(s.termChoice==='lab'?'你已经接下了小组，评审结果不会撤走你的钥匙。':'你和导师组一起带人，之后还能申请自己主持。'),[enter(0),enter(1)],
+  {speaker:'人事处 · 河岸学院',quote:'「现在填的是岗位类型。项目负责人那一栏在另一张表上。」'});
+});
+function rankNeeds(x,p){
+ const aim=x.career.track?2:1;
+ return [0,aim].filter(i=>!p.includes(i)).map(i=>['课程改版','跨班试用','外组复做'][i]);
+}
+inOffice('rankPlan','评职称','班主任这一年',56,'倒数第二排的空座位',x=>{
+ const f=x.flags,t=x.career.track;
+ const lesson=f.termClass||f.lessonVisit||f.classCase||f.supplement?.includes('新旧教案对照');
+ const outside=f.termStudy||f.replica||f.supplement?.includes('新组的复做记录');
+ return timePlan('班里有个学生总把过道边的椅子挪开。聊过才知道，同桌的轮椅拐弯时，刚好差这半个身位。带班和家访的时间已经留好。四个下午，准备'+tracks[t]+'型的代表作。',4,[
+  planItem('把这门课重新上一遍',(lesson?'旧教案省一格':'要两格')+' · 留下改版前后的作业',lesson?1:2),
+  planItem('请隔壁班试用一学期','教学为主 · 让另一位老师照教案上课',f.termService||f.cohost?1:2),
+  planItem('请外组复做一次','教学科研 · '+(outside?'有旧说明，少用一格':'整理说明和例子'),outside?1:2),
+  planItem('带任青独自开一次组会','留下带组经历，能直接申请主持'),
+  planItem('写一份启动经费申请','下一次分工多一份额度，最多五份'),
+  planItem('陪家里人去配眼镜','心气 +2 · 记住家人的新度数')
+ ],p=>{
+  const missing=rankNeeds(x,p);
+  return answer('整理这一学年的材料','','rankPanel',
+   (p.includes(5)?'家里人戴上新眼镜，第一句话是「你白头发这么多啦？」':'开学时挪开的那把椅子，期末已经不用搬了。你和班委一起调了座次，留了条宽过道。')+
+   (missing.length?' 还缺'+missing.join('和')+'。':' 带班考核合格，代表作有了可核对的底稿。'),
+   [carryPost(x,{missing,prepared:p.includes(3),grant:p.includes(4),glasses:p.includes(5),rankWork:p}),{item:'一学年的班主任记录',heart:p.includes(5)?2:0,home:p.includes(5)?1:0}]);
+ },{button:'走进同行评议',linger:true,tip:p=>rankNeeds(x,p).length?'本轮还缺'+rankNeeds(x,p).join('和')+'，可先听反馈。':'准备齐了。剩下的时间自己选。'});
+});
+inOffice('rankPanel','评职称','学年末 · 同行评议',56,'这句话是谁说的',x=>{
+ const a=x.career,t=a.track,missing=a.missing.length;
+ const name=t?'第三方复做报告':'隔壁班的试用记录';
+ const response=missing?'说明进度，带着反馈再来一次':t?'打开复做记录，讲清你改过的那一步':'对照两个班的作业，说明哪些改变有效';
+ const success=t?'你把自己写的步骤和外组发现的例外分别圈出来。「这份结果只到这三个站。」评委请你把那一页留下。':'你把那句「全班都听懂了」删了。后排这次多交了四份独立作业，其中一份，还是画错了方向。';
+ return pause((missing?'还差'+a.missing.join('和')+'。这次可以预审，等下一轮再申报。':'桌上是课程改版和'+name+'。评委合上获奖证书，指着代表作问你。'),[
+  answer(response,missing?'留到下一年补做':'说明自己的贡献和证据范围 · 本轮可通过',missing?'rankAgain':'groupOffer',
+   missing?'同行给你夹了张小纸条，写着下个学期可以借到的教室和时间。':success+' 学期末，学院聘你为副教授。人事系统里那张一寸照，还是讲师第一年拍的。',
+   missing?carryPost(x,{review:'预审缺项'}):[carryPost(x,{rank:1,review:'本轮晋升副教授'},{job:postName(1,a.hadGroup?'lead':'share')}),{item:'副教授聘书'}]),
+  answer('先讲整个团队做了什么','个人贡献还要补充 · 延后一轮','rankAgain','投影上是组里十二个人的名字。「大家都做得好。你做的那部分，能带我们再走一遍吗？」',carryPost(x,{review:'待说明个人贡献'})),
+  answer('先留在讲师岗','腾出这一年 · 带完下一组再申报副教授','groupOffer','你把教室借给了同事。开学时，一个学生给你留了倒数第二排靠过道的座位。',[carryPost(x,{review:'本轮暂缓申报'}),{heart:2}])
+ ],{speaker:'外校同行',quote:t?'「别人照着做，在哪一步得到了不一样的结果？」':'「改了这门课以后，怎么知道后排的学生也学会了？」'});
+});
+inOffice('rankAgain','评职称','又过一学年',54,'那张纸条没有扔',x=>{
+ const a=x.career;
+ return pause((a.missing.length?'这一年你补上了'+a.missing.join('和')+'。':'你和合作者逐条对过分工，签好了各自的贡献说明。')+' 现在可以重新申报。',[
+  answer('用新记录重新答辩','多用一年 · 心气 −1 · 晋升副教授','groupOffer','老评委这回只问了一句，「去年说没做成的那一件呢？」你把改过的两版都摊开。名单公示后，你收到副教授聘书。',
+   [carryPost(x,{rank:1,review:'次年复评晋升副教授',reapplied:true},{job:postName(1,a.hadGroup?'lead':'share')}),{heart:-1,item:'副教授聘书'}]),
+  answer('把这门课程完整教下去','继续任讲师 · 日后再申报','groupOffer','下课后，教学楼值班员问，下学期还要这间教室吗？你说，要。',carryPost(x,{review:'复评暂缓'}))
+ ]);
+});
+// 组长岗位的交接与职称没有自动对应关系。
+function teamAppointment(x,lead){
+ const a=x.career;
+ return carryPost(x,{role:lead?'lead':'share',wasLead:a.hadGroup||lead,budget:4+Number(a.hadGroup||a.grant)},
+  {job:postName(a.rank,lead?'lead':'share'),tang:1,chuan:1,ren:a.prepared?2:1});
+}
+inOffice('groupOffer','组队','新学年 · 九月',57,'钥匙一直在你手里吗',x=>{
+ const a=x.career,ready=a.hadGroup||a.prepared||canLead(x);
+ const options=[];
+ if(ready)options.push(answer(a.hadGroup?'继续独立带组':'申请主持，自己带组','独立负责项目、分工和指导','staffMeet','院办把项目章交给你。经办人指了指背面的小字，「用一次，登记一次。」',teamAppointment(x,true)));
+ else options.push(answer('和任青试带一学期','练习独立分工，期末可接手','pilotGroup','你们先把会上谁负责回答哪一个问题写清楚。'));
+ options.push(answer(a.hadGroup?'把主持工作交给任青，自己带课':'留在课程组，共同指导','任青主持项目，你负责带学生和课程','staffMeet','任青把两个工位挪到窗边。「你带他们上课，我负责对接车站。周四各自带回一件没办好的事。」',teamAppointment(x,false)));
+ return dialogueBeat('你的职称是'+ranks[a.rank]+'。社区想请大家画一张晚班乘客真正能用的图。'+(a.hadGroup?'你是上一轮的负责人，可以继续，也可以交接。':ready?'上一次带人的记录让学院愿意交给你一个项目。':'想独立主持，还缺一次把分工交出去的经历。'),options,
+  {speaker:'任青 · 隔壁办公室',quote:'「我是教过三轮课了。可那张图，我也想学着自己算一次。」'});
+});
+inOffice('pilotGroup','组队','试带 · 期末',57,'谁把门打开了',x=>pause('前两次你忙着回答每一个问题。第三次，你把议程交给任青，她记下结论和还没把握的地方。最后一周，你晚到了十分钟，讨论已经开始了。',[
+ answer('把轮值表交回学院，申请独立主持','试带完成 · 独立带组','staffMeet','审批表上，第一责任人一栏换成了你的名字。',teamAppointment(x,true)),
+ answer('请任青主持，我继续带课程','试带完成 · 共同指导','staffMeet','你们换了两支颜色不同的笔，在日历上标出各自的空课。',teamAppointment(x,false))
+]));
+inOffice('staffMeet','组队','第一次碰头',57,'今晚，谁来召集大家',x=>dialogueBeat('课上有两名硕士生和一名青年教师。项目的交通、核验和试讲费用由学院另列。先选一人召集大家，谁来召集，谁就多一次准备机会。三个人都能参加。',groupMembers.map((m,i)=>
+ answer(m.name+' · '+m.post,m.request,'groupTerms',m.name+'先拿到了下一班车的时刻表。',carryPost(x,{convener:i}))),
+ {speaker:x.career.role==='lead'?'你主持项目':'任青主持项目，你带课程',quote:'轮值召集人负责提前准备，在分到的工作上多走 1 格。'}));
+inOffice('groupTerms','项目经费','排班以前',54,'最后一个签字的人',x=>{
+ const a=x.career;
+ const base={ceiling:a.budget,threshold:3,earmark:-1};
+ if(a.role==='lead')return dialogueBeat('街道又来了一封信，想让另一所学校也试一遍这门课。追加经费和第二个班绑在一起。你现在是项目负责人，承诺的交付要由你签字验收。',[
+  answer('先做好原来这一班','可调配 '+a.budget+' 份 · 每项准备 3 格','teamWall','你把第二所学校的来信夹进下学期的文件袋。',carryPost(x,{...base,scope:'一班试点'})),
+  answer('接下第二班，再争取一份经费','可调配 '+(a.budget+1)+' 份 · 试讲要 4 格','teamWall','你在两份不同的课表上圈出了同一天。',carryPost(x,{...base,scope:'跨校试讲',ceiling:a.budget+1,budget:a.budget+1,threshold:4}))
+ ],{speaker:'学院财务室',quote:'「交通、核验、试讲，都走项目账。自己的零花钱请收好。」'});
+ const fix=j=>answer(j===1?'请她先订核验场地':'商量改成先借试讲设备',groupTasks[j]+'先得 1 格 · 其余 '+(a.budget-1)+' 份一起排','teamWall',
+  '任青签了预订单。「这笔不用再排了。剩下几份，咱俩一起看。」',carryPost(x,{...base,scope:'任青预付 · '+groupTasks[j],earmark:j,budget:a.budget-1}));
+ return dialogueBeat('这次项目由任青主持。她准备先付一份场地费，你可以和她商量把这一份放到哪儿。预订后不能退，余下经费由你拟一份分工建议，最终由她核对签字。',[fix(1),fix(2)],
+  {speaker:'任青',quote:'「楼上机房和楼下阶梯教室，只能先订一间。」'});
+});
+// 排班墙。0～8 是三项工作与三个人的配对，9～11 为经费份数，15～17 为一次陪练。
+function teamSheet(x,p=x.picks){
+ const a=x.career;
+ const jobs=groupTasks.map((title,j)=>{
+  const pick=p.find(i=>i>=j*3&&i<j*3+3);
+  const id=pick==null?-1:pick%3,who=groupMembers[id];
+  const grant=p.filter(i=>i===j+9).length,coach=p.includes(j+15);
+  const skill=who?who.skill[j]+Number(a.convener===id):0;
+  const prepaid=Number(j===a.earmark),need=j===2?a.threshold:3;
+  const work=skill+grant+Number(coach)+prepaid;
+  return {j,title,id,who,grant,coach,skill,need,prepaid,work,ready:!!who&&work>=need,wish:who?.wish===j};
+ });
+ const left=a.budget-sum(jobs.map(t=>t.grant)),staffed=jobs.every(t=>t.id>=0);
+ return {jobs,left,staffed,coaching:jobs.findIndex(t=>t.coach),count:jobs.filter(t=>t.ready).length};
+}
+function planTeam(i,x,z){
+ const p=x.picks,d=z.sheet;
+ if(!Number.isInteger(i)||i<0||i>18)return false;
+ if(i<9){
+  const j=Math.floor(i/3),member=i%3;
+  const old=d.jobs[j].id,from=d.jobs.findIndex(t=>t.id===member);
+  x.picks=p.filter(k=>k>=9||(Math.floor(k/3)!==j&&k%3!==member));
+  if(old!==member){
+   x.picks.push(i);
+   if(old>=0&&from>=0)x.picks.push(3*from+old);
+  }
+  return true;
+ }
+ if(i<12){
+  if(!d.left||d.jobs[i-9].grant>=3)return false;
+  p.push(i);return true;
+ }
+ if(i<15){
+  const at=p.indexOf(i-3);
+  if(at<0)return false;
+  p.splice(at,1);return true;
+ }
+ if(i<18){
+  if(!x.five)return false;
+  x.picks=p.filter(k=>k<15);
+  if(!p.includes(i))x.picks.push(i);
+  return true;
+ }
+ if(!d.staffed||d.left<0||d.coaching>=0&&x.five<1)return false;
+ const crew=d.jobs.map(t=>t.id),funds=d.jobs.map(t=>t.grant),done=d.jobs.map(t=>t.ready);
+ const loose=d.jobs.filter(t=>!t.ready).map(t=>t.title);
+ const picked=d.jobs.filter(t=>t.wish).map(t=>t.who.name);
+ // 突发事件优先找尚未准备好的环节，同样的开局和排班能重现同一晚。
+ const risk=done.includes(false)?done.indexOf(false):(x.origin+x.career.convener+crew[0])%3;
+ const fx=[carryPost(x,{crew,funds,done,risk,reserve:d.left,coach:d.coaching}),{item:'签过字的排班表'}];
+ if(d.coaching>=0)fx.push({five:-1,spend:'陪'+d.jobs[d.coaching].who.name+'练习'+groupTasks[d.coaching]});
+ for(const t of d.jobs)if(t.wish||t.coach)fx.push({[t.who.key]:1});
+ return chooseLife(z,answer(d.jobs.map(t=>t.who.name+' · '+t.title+' '+t.grant+' 份').join('，'),'','rainCall',
+  (picked.length?picked.join('、')+'领到了自己一直想试的工作。':'三个人对着分工表，各自领了一把钥匙。')+
+  (loose.length?' 还没准备好的是'+loose.join('、')+'。':' 三处都准备好了。')+' 留下 '+d.left+' 份机动经费。',fx));
+}
+inOffice('teamWall','独立带组','项目第一周',57,'让谁先试一次',x=>({
+ kind:'roster',chapter:x.career.role==='lead'?'独立带组':'共同指导',sheet:teamSheet(x),linger:true,on:planTeam,
+ body:'每件事派一人。每花一份经费多 1 格。'+(x.career.earmark>=0?'任青已给「'+groupTasks[x.career.earmark]+'」预付 1 格。':x.career.threshold===4?'你接了第二班，试讲需要 4 格。':'每项准备好 3 格就能出发。')+' 选已上岗的人会换岗，经费和陪练留在原任务。'
+}));
+const rainProblems=[
+ ['末班车改站了','小满桥的电梯停了，末班车在桥那头。有人推着婴儿车往回走。原来的图，把上楼梯当成了唯一一条路。','坐下一班车把坡道走完','无障碍绕行图'],
+ ['对不上的是星期天','两张表差了七分钟。周日的夜班车少开了一趟，核验稿还在用工作日的间隔。','把两个日期的车次重新对一遍','分开标注的周末班表'],
+ ['最后一排说看不清','雨声把教室里的话盖住了。后排举起一张白纸，在上面画了个大大的问号。投影上两条线的颜色几乎一样。','给两条路补上不同的线形，回到后排试读','给后排的双色线稿']
+];
+inOffice('rainCall','项目现场','第一场秋雨 · 20:45',58,'电话响在汤刚盛好的时候',x=>{
+ const a=x.career,j=a.risk,m=groupMembers[a.crew[j]],[title,text,fix,item]=rainProblems[j];
+ const next=a.role==='lead'?'projectSign':'creditPage';
+ const resolve=(how,alone,cost=0)=>{
+  const done=a.done.slice();done[j]=true;
+  return [carryPost(x,{done,reserve:a.reserve-cost,storm:how,rescue:alone?j:-1}),{item,heart:alone?-2:cost?0:-1,[m.key]:alone?0:1}];
+ };
+ return pause(text+' '+m.name+'在群里问，谁能一起去？手里还剩 '+a.reserve+' 份机动经费。',[
+  answer('给'+m.name+'拨一份机动经费','支出 1 份 · 由当班人负责复核',next,m.name+'约来同行，'+fix+'。回信很短，「我知道哪里出错了。」',resolve('当班人复核',false,1),a.reserve?'':'事先没有留机动经费'),
+  answer('改期，让当班的人带着大家再来一次','延后一周 · 心气 −1 · 留下一次独立练习',next,'下周，'+m.name+'带大家'+fix+'。等所有人都试过一遍，才把文件名里的「草稿」两个字删了。',resolve('延后一周',false)),
+  answer('我现在去，你们都回家','如期完成 · 心气 −2 · 这次由你收尾',next,'你赶到现场，'+fix+'。回去时桌上留了一碗汤，碗底压着张纸，「别连勺一起放进微波炉。」',resolve('本人补位',true))
+ ],{title,speaker:m.name+' · '+groupTasks[j],quote:a.done[j]?'「准备时没遇到这个，原先的办法还行吗？」':'「上周没排够的那一格，现在缺上了。」'});
+});
+inOffice('projectSign','负责人签字','公开汇报前',54,'这份报告，你签不签',x=>{
+ const a=x.career,left=groupTasks.filter((_,j)=>!a.done[j]);
+ const first=left.length?'只签确认过的部分':'签下全部三项';
+ return dialogueBeat('验收表抬头写着你的名字。'+(left.length?'还没完成「'+left.join('、')+'」。未完成的工作只能列入待办。':'三项都已核过，合作学校想让你再带他们独立试一次。'),[
+  answer(first,'本周归档 · 保留一个晚上','creditPage','你用尺子划线，把已交付和还在做的事分开。签字上面，三个人的分工各占一行。',[carryPost(x,{signer:'本人',signature:first}),{heart:1}]),
+  answer(left.length?'把验收延后一周，组织补做':'多留一周，请伙伴轮流复核','心气 −2 · 全部完成再签 · 带教多一次行动','creditPage',
+   '你约了两次小会。整份表由下一位同事试过再签。最后一页多了三种颜色的校对笔迹。',[carryPost(x,{signer:'本人',signature:'延期复核后签字',done:[true,true,true],extraClass:true}),{heart:-2}])
+ ],{speaker:'任青',quote:'「这回得你自己决定。我可以陪你一起对。」'});
+});
+inOffice('creditPage','团队分工','开学后的第三个月',57,'签字前再看一遍',x=>{
+ const a=x.career,person=groupMembers[a.crew[a.risk]];
+ const report=(speaker,story,fx)=>{
+  const j=groupMembers[speaker].wish,late=!a.done[j],done=a.done.slice();
+  done[j]=true;
+  return answer(['让唐穗先讲，她一直在等这个机会','把现场报告交给赵川','请任青带一场公开复核'][speaker],
+   (late?'先补完草稿 · 心气 −1 · ':'')+groupTasks[j]+'少一步','handoffTable',
+   (late?groupMembers[speaker].name+'和你用周末补齐了「'+groupTasks[j]+'」的底稿。':'')+story,
+   [carryPost(x,{speaker,done,signer:a.role==='lead'?'本人':'任青',lateReport:late}),fx,late?{heart:-1}:{}]);
+ };
+ return dialogueBeat((a.role==='share'?'任青验收了完成的部分。':'')+'活动册样稿只排得下一个人的名字。'+person.name+'把那天的记录摊在桌上。'+(a.rescue>=0?'收尾的确是你做的，前面那几页却有三种笔迹。':'雨夜最后那次核验，是团队成员自己完成的。')+' 你们和编辑商定另附一页分工，并请每个人看过再印。还有一场公开汇报，交给谁？',[
+  report(0,'她把开场的「各位专家」划掉，写下「坐末班车的人」。',{tang:1,item:'写清分工的活动册'}),
+  report(1,'你们把汇报排在面试前一天。他把现场画过的那张纸折了三折，塞进了简历袋。',{chuan:1,item:'署过名的现场报告'}),
+  report(2,'她在台上算错了一行，擦掉重来。下课之后，来问这一行的人最多。',{ren:1,item:'共同核对的勘误页'})
+ ],{speaker:'编辑的回信',quote:'「每个人都确认过了。那天晚上，替大家把灯留到最后的师傅叫什么？」'});
+});
+const dutyGifts=['唐穗的试讲稿','赵川的现场笔记','任青的勘误表'];
+function independentWork(a){
+ return groupMembers.map((m,i)=>a.crew[m.wish]===i&&a.done[m.wish]&&a.rescue!==m.wish);
+}
+inOffice('handoffTable','指导学生','第三年 · 学期末',57,'这次你坐在最后一排',x=>{
+ const a=x.career,practice=independentWork(a);
+ const goal=i=>4-Number(i===a.speaker)-Number(practice[i]);
+ return suitBoard('新同学要接班了。每完成一件，就多一个能自己带人的伙伴。做过想学的事和主讲过报告都能少走一步。至少两人能接手，你才好放心离开一晚。'+(a.extraClass?'延期复核，多一次行动。':''),3+Number(!!a.extraClass),[
+  errand('唐穗带一次课',goal(0),'能自己答复后排的提问',{tang:1},{},'tang'),
+  errand('赵川带一次走访',goal(1),'能独自教新人认站',{chuan:1},{},'chuan'),
+  errand('任青教一次核验',goal(2),'能带下一位同事复查',{ren:1},{},'ren')
+ ],d=>answer('把轮值表贴在门后','','awayNight',
+  d.some(Boolean)?d.flatMap((ok,i)=>ok?[groupMembers[i].name]:[]).join('、')+'开始带下一批新人。':'大家还有些事想再跟你练一次。',
+  carryPost(x,{mentors:d.slice()})),{gift:{k:[3,1,0][a.speaker],gift:dutyGifts[a.speaker]}});
+});
+function readyNames(a){return a.mentors.flatMap((ok,i)=>ok?[groupMembers[i].name]:[]);}
+inOffice('awayNight','交接','第三年 · 又一个周五',58,'不在群里的四十分钟',x=>{
+ const a=x.career,ready=readyNames(a),enough=ready.length>=2;
+ const msg=ready.length?ready.join('、')+'能带人。':'组里还没有人完整带过下一批。';
+ const home=a.glasses?'家里人来取第二副眼镜，约好在桥头等。':'家里人发来一张站牌照片。「是这一边吗？」';
+ return pause(home+' 社区那边临时来了二十名夜班工人，要试走新路线。'+msg+' 你刚下楼，消息响了三次。',[
+  answer('把值班电话交出去，去桥头接人',enough?'团队独立完成 · 家里信任 +2':'先开小组试走 · 大场留到下周','inbox',
+   enough?'再看手机，是七张照片。有人带路，有人在最后面数人。最后一张拍倒了，三双湿透的鞋。':'队友带着五个人先走了一段，把没把握的地方留白。下周你们把剩下的路一起补上。',
+   [carryPost(x,{absence:enough?'独立带完':'分批试走',autonomous:enough}),{home:2,heart:2,item:enough?'一张拍倒的合影':'一张留白的路线图'}]),
+  answer('告诉他们先走一段，约好中途碰面','同行半程 · 还能带一位新人','inbox',
+   '你在医院后门示范怎样带队过街，让赵川反过来带你走一次。第二段，他独自把新人带到了站台。',
+   [carryPost(x,{absence:'同行半程',autonomous:false,joint:true}),{item:'画着医院后门的路线图'}]),
+  answer('回现场，由我从头带到尾','当天走完 · 心气 −2','inbox','回去时，家里人发来一段语音，背景是报站声。「我们早就找到路啦。你这一路还顺利吗？」',
+   [carryPost(x,{absence:'亲自带完',autonomous:false}),{heart:-2}])
+ ],{speaker:'工作群',quote:'「第一站已经有人等着。我们能先上车吗？」'});
+});
+// 第四年，项目招新。长期指导占固定时段，讲过、做过的事可以交给已经会带新人的伙伴示范。
+const invitations=[
+ {name:'季遥',topic:'试讲',line:'我给爷爷讲怎么换车。他关了我的幻灯片，递给我一根粉笔。我还没上过讲台，也能来吗？',
+  item:'一小截粉笔',echo:'季遥在门边塞给你一小截粉笔。',
+  after:['第三个周三，季遥讲到一半，终于把教案放下了。','唐穗把自己的试讲稿翻过来给季遥看。背面第一行是「先问他们坐哪趟车」。','季遥拿着你写的教室号听了第一堂公开课，下课后借走了一根粉笔。']},
+ {name:'陶然',topic:'走访',line:'妈妈下夜班得多绕两条街。图上的近路，晚上十点以后门就锁了。我想跟她一起走一趟。这个也算题目吗？',
+  item:'一张写着关门时间的地图',echo:'陶然的地图贴在墙上，小路口多了一行「十点关门」。',
+  after:['周三晚上，你和陶然等在那扇门外。十点零三分，妈妈下班了。','赵川带陶然走了两趟。一张图给白班，一张给夜班。','你把社区走访日发给陶然。那天，母女俩一起拿着手电来带路。']},
+ {name:'白露',topic:'核验',line:'时间表上说来得及。我记了十二天，16 路有八天都差两分钟。老师，跟书上不一样的数，我也能交吗？',
+  item:'十二行没有擦掉的数字',echo:'白露坐在窗边。那十二行数字一行都没擦。',
+  after:['白露每周三来跟你对表。最后一天，十二行数字全留了下来，旁边多了一列天气。','任青陪白露在站台记了一天。雨停后，两个人第一次等到了准点的车。','你寄出公开课的地址。白露在第一排举起手，念完了那十二行数字。']}
+];
+const peerAvailable=(a,id)=>a.mentors[id]||id===1&&!!a.joint;
+const hasExample=a=>a.mentors.some(Boolean)||a.joint||a.mail?.some(r=>r.way===0);
+function inboxPlan(x,p=x.picks){
+ const a=x.career,ids=[(a.risk+1)%3,(a.risk+2+a.track)%3];
+ const rows=ids.map((id,j)=>{
+  const selected=p.find(i=>Math.floor(i/3)===j);
+  return {id,way:selected==null?-1:selected%3,peer:peerAvailable(a,id)};
+ });
+ const mine=rows.filter(r=>r.way===0).length;
+ const issue=mine>1?'两个约定撞在了周三。换掉其中一个。':rows.some(r=>r.way<0)?'给两个人各回一封信。':'';
+ return {rows,mine,issue};
+}
+function mailDecision(a,r){
+ return [a.role==='lead'?'留在组里，每周三见':'加入导师组，每周三见','请'+groupMembers[r.id].name+'示范一次',r.id===1?'推荐社区走访日':'推荐公开课'][r.way];
+}
+function sendLetters(i,x,z){
+ const a=x.career,d=z.inbox;
+ if(!Number.isInteger(i)||i<0||i>6)return false;
+ if(i<6){
+  const j=Math.floor(i/3);
+  if(i%3===1&&!d.rows[j].peer)return false;
+  const picked=x.picks.includes(i);
+  x.picks=x.picks.filter(k=>Math.floor(k/3)!==j);
+  if(!picked)x.picks.push(i);
+  return true;
+ }
+ if(d.issue)return false;
+ const mail=d.rows.map(({id,way})=>({id,way})),newcomer=mail.find(r=>!r.way);
+ const later=mail.map(r=>invitations[r.id].after[r.way]).join(' ');
+ const routes=mail.map(r=>invitations[r.id].name+' · '+mailDecision(a,r)).join('，');
+ const own=newcomer?{item:invitations[newcomer.id].item}:{heart:1,item:'两封发出的回信'};
+ return chooseLife(z,answer(routes,'','lastPanel',later,[carryPost(x,{mail}),own]));
+}
+inOffice('inbox','项目招新','第四年 · 开学前一晚',52,'老师，您这学期还收人吗',x=>({
+ kind:'intake',linger:true,inbox:inboxPlan(x),on:sendLetters,
+ body:(x.career.role==='lead'?'你的项目组':'你和任青的课程组')+'只剩一个每周三的固定名额。能带新人的伙伴愿意回来示范一次。没法长期带，也给对方指一条路。'
+}));
+const caseNames=['夜班路线的试走','换乘间隔的独立核验','让后排也听得懂的一堂课'];
+const caseNotes=['现场走访记录','核验底稿','后排的试讲反馈'];
+const nextRank=a=>ranks[a.rank+1];
+// 申报方向决定代表作。能独立运作的团队另可提交公共实践成果；证明人须来自原始分工。
+function hearing(x,p=x.picks){
+ const a=x.career,aim=rankAim(x);
+ const task=p.find(i=>i<3)??-1,id=(p.find(i=>i>=3)??2)-3;
+ const eligible=j=>j===aim||j===0&&a.autonomous;
+ const open=[0,1,2].map(j=>eligible(j)&&a.done[j]);
+ const match=task>=0&&id>=0&&a.crew[task]===id;
+ const needs=[];
+ if(task<0||!open[task])needs.push('本方向有记录的代表作');
+ if(!match||!open[task])needs.push('相应的分工页');
+ if(!hasExample(a))needs.push('带新人的实例');
+ return {task,id,open,eligible,match,needs,complete:task>=0&&id>=0,pass:!needs.length};
+}
+function submitHearing(i,x,z){
+ const a=x.career,d=z.file;
+ if(!Number.isInteger(i)||i<0||i>7)return false;
+ if(i<6){
+  const picked=x.picks.includes(i);
+  x.picks=x.picks.filter(k=>Math.floor(k/3)!==Math.floor(i/3));
+  if(!picked)x.picks.push(i);
+  return true;
+ }
+ if(i===6&&!d.complete)return false;
+ const rank=nextRank(a);
+ if(i===7)return chooseLife(z,answer('这次先不申报','','newBadge','你把空下来的星期三下午交给了自己。下周还有课要上。',carryPost(x,{request:'主动暂缓',promoted:false})));
+ const reviewPage={claim:d.task,witness:d.id};
+ return chooseLife(z,answer('申报'+rank+' · '+caseNames[d.task]+' / '+groupMembers[d.id].name,'',d.pass?'newBadge':'oneMoreYear',
+  d.pass?'你把自己做的事和同伴做的事分开讲。同行翻到那一页，在日期下面画了条线。「这一段，我也想拿回去试一遍。」':'反馈单上还缺'+d.needs.join('、')+'。这次未通过，可以在下一学年补上。',
+  carryPost(x,{...reviewPage,promoted:d.pass,reviewNeeds:d.needs,request:d.pass?'同行评议通过':'首轮未通过'})));
+}
+inOffice('lastPanel','职称晋升','上次评议又过五学年',56,'我做的，和我们做的',x=>{
+ const a=x.career,rank=nextRank(a);
+ const trained=hasExample(a);
+ return {kind:'hearing',file:hearing(x),on:submitHearing,linger:true,
+  body:'现在是'+ranks[a.rank]+'，申报'+tracks[a.track]+'型'+rank+'。从当年的排班里选一件代表作，配上同一项工作的分工页。'+(a.autonomous?'团队能独立运作，试走成果也可用。':'本方向请选「'+caseNames[rankAim(x)]+'」。'),
+  note:trained?'带教实例已归档。':'还缺一次带教实例，可以来年补做。'};
+});
+inOffice('oneMoreYear','职称晋升','次年 · 三个下午',54,'先把那一栏补好',x=>{
+ const a=x.career;
+ const todo=['本方向有记录的代表作','相应的分工页','带新人的实例'];
+ const missing=p=>a.reviewNeeds.filter(name=>!p.includes(todo.indexOf(name)));
+ return timePlan('还缺'+a.reviewNeeds.join('、')+'。这一次学年末只收补充材料。可以把时间留给家里，下一次评审就在这本日记之外了。',3,[
+  planItem(a.track?'完成一次外组核验':'再开一轮公开试讲','补本方向代表作'),
+  planItem('按历次分工核对并签字','补同一件事的分工页'),
+  planItem('陪下一届带一次新人','补带教经历'),
+  planItem('陪家里人回一趟老街','占两格 · 心气 +2',2)
+ ],p=>{
+  const left=missing(p),promoted=!left.length;
+  return answer('递交次年的材料','','newBadge',promoted?'这一次，评委把你的材料传到了桌子另一头。':'还缺'+left.join('、')+'。学院按现职续排课程。',[
+   carryPost(x,{promoted,request:promoted?'次年通过':'次年仍留任现职',secondFile:p.filter(i=>i!==3).map(i=>todo[i]),
+    revised:promoted?{claim:a.reviewNeeds.includes(todo[0])?rankAim(x):a.claim,witness:a.crew[a.reviewNeeds.includes(todo[0])?rankAim(x):a.claim]}:null}),
+   {heart:p.includes(3)?2:0,home:p.includes(3)?1:0}
+  ]);
+ },{button:'交补充材料',linger:true,tip:p=>missing(p).length?'仍缺'+missing(p).join('、')+'，提交后保留现职。':'补齐了，可以申报'+nextRank(a)+'。'});
+});
+function badgeTitle(x){
+ const a=x.career;
+ if(a.finalRole==='handover')return '把门留给下一个人';
+ if(a.finalRole==='share')return a.finalRank===2?'教授坐在最后一排':'窗边的两张课表';
+ return a.autonomous?'不在群里的四十分钟':a.finalRank===2?'讲台和第三把钥匙':'第三把钥匙';
+}
+function lastPostText(x){
+ const a=x.career;
+ return (a.promoted?'获聘':'留任')+ranks[a.finalRank]+'。'+(a.finalRole==='handover'?'任青接过下一期，你还是每周三去给同学们上课。':a.finalRole==='share'?'你和同事合带课程。你最喜欢的座位，慢慢移到了最后一排。':a.autonomous?'你独立负责的小组已经能自己开门和交班。':'你还在独立带组，下一轮计划先教会大家怎么交班。')+
+  (a.lastLine==='wait'?'那天你在门口多等了五分钟，听她把这一堂课讲完。':a.lastLine==='chair'?'那把椅子空着，谁需要都能拉过去。':'新工牌后面，夹了一张全家人的合影。');
+}
+inOffice('newBadge','聘任与交接','公示结束的傍晚',56,'这一次，门牌上写什么',x=>{
+ const a=x.career,rank=a.rank+Number(a.promoted),title=ranks[rank];
+ const appoint=(role,label,hint,reply)=>answer(label,hint,'lateClass',reply,[
+  carryPost(x,{finalRank:rank,finalRole:role},{job:postName(rank,role)}),
+  a.promoted?{item:title+'聘书'}:{item:'下一学年的课表'}
+ ]);
+ const done=a.promoted?'聘任结果出来了。你从'+ranks[a.rank]+'晋升为'+title+'。':'这一次'+(a.request==='主动暂缓'?'没有申报':'没有晋升')+'，继续担任'+title+'。';
+ const choices=a.role==='lead'?[
+  appoint('lead','继续独立主持下一期','自己带组 · 留一个固定的答疑下午','新生问多久能来敲一次门。你把日历上周三那一格留白，给了他们一支笔。'),
+  appoint('handover','把主持工作交给任青','完成交接 · 回到自己的课程',a.mentors[2]?'任青接过钥匙，先去给大家配了三把。':'下学期你们一起带了一轮，任青独立做完交接，才接走那把钥匙。')
+ ]:[appoint('share','继续和同事共同指导','教学和带人 · 项目由伙伴主持','下一轮课程上，你又在后排给自己留了个座。')];
+ return pause(done+' '+(a.autonomous?'那晚你不在时，大家已经能独立完成一次试走。':a.joint?'那晚你只带了前半程，赵川带着新人走完了后半程。':a.absence==='亲自带完'?'上次试走是你全程带队。下一轮，试试把领队的旗子交出去。':'那一晚，大家从五个人的小队开始，分两次走完了全程。')+' 职称和项目分工要分开填。',choices,
+  {speaker:'人事处的电话',quote:'「工牌上的照片，您今年想换一张吗？」'});
+});
+inOffice('lateClass','再上一堂课','很多年后 · 16:25',59,'老师，您今天坐哪儿',x=>{
+ const a=x.career;
+ const speech=a.mentors[0]?'唐穗又回来给下一班上课了。':'唐穗回校做分享，第一次独自拿起这支粉笔。';
+ const family=a.glasses?'家里人戴着那副早换过镜片的眼镜，举起了相机。':'有人在窗外悄悄举起了相机。';
+ const student=a.mail?.find(r=>r.way===0);
+ const echo=student?invitations[student.id].echo:'';
+ return pause(speech+echo+' 唐穗在黑板上画一座桥，两条路，一辆车。后排有人问，「走近路省下来的五分钟呢？」唐穗看见你了。你没进去替她回答。',[
+  answer('在门外多等五分钟','听她把这堂课讲完','homecoming','她连着点了三个举手的人。最后有人说，能等一等走得慢的同学。下课铃响了，三个人一起往站台走。',[carryPost(x,{lastLine:'wait'}),{item:'五分钟后的合照'}]),
+  answer('把过道的椅子往旁边挪一点','留一条能走进来的路','homecoming','一个迟到的孩子轻手轻脚坐进来。她把作业纸推过去，又把同一句话讲了一遍。',[carryPost(x,{lastLine:'chair'}),{item:'新一届的空白作业纸'}]),
+  answer('朝窗外招招手，请家里人也来听','这张工牌，背面也能放照片','homecoming',family+' 快门响时，唐穗把讲台边上的人一个不落地叫进了镜头。',[carryPost(x,{lastLine:'photo'}),{home:2,item:'工牌里的全家福'}])
+ ],{speaker:'唐穗',quote:'「您先坐下。这道题，轮到我来讲了。」'});
+});
+function teamAfter(x){
+ const a=x.career;
+ return [a.mentors[0]?'唐穗把第一次试讲的稿子改了又改，现在也能接住后排的提问了。':'唐穗把那次回校分享写进了下一次试讲的开头。',a.mentors[1]||a.joint?'赵川入职后带新人走夜班路线，总先走一遍没有台阶的路。':'赵川去了运营窗口，偶尔寄来一张手绘的站台图。',a.finalRole==='handover'?'任青在新项目里也留了一份机动经费。':a.mentors[2]?'任青开始教同事复查那两张表。':'任青还保留着那份三人签过字的活动册。'];
+}
+function careerCopy(x){
+ const a=x.career,final=a.revised||a;
+ return {申报方向:tracks[a.track],首轮职称:a.review,申报前职称:ranks[a.rank],本轮申报:a.request,原送审:[caseNames[a.claim]||'未送审',groupMembers[a.witness]?.name||'未送审'],代表作:caseNames[final.claim]||'未送审',
+  证明人:groupMembers[final.witness]?.name||'未送审',次年补件:a.secondFile||[],最终职称:ranks[a.finalRank],曾独立带组:a.wasLead,
+  项目角色:a.role==='lead'?'独立主持':'共同指导',下一期:{lead:'继续独立主持',handover:'交接给任青',share:'共同指导'}[a.finalRole],
+  召集人:groupMembers[a.convener].name,项目总额:a.ceiling,安排:a.scope,共同预付:a.earmark>=0?1:0,验收人:a.signer,签字范围:a.signature||'任青核对已完成部分',项目额度:a.budget,分工:a.crew.map((id,j)=>({工作:groupTasks[j],负责:groupMembers[id].name,额度:a.funds[j],陪练:a.coach===j,完成:a.done[j]})),
+  雨夜:a.storm,剩余额度:a.reserve,公开汇报人:groupMembers[a.speaker].name,能带新人:readyNames(a.joint?{...a,mentors:[a.mentors[0],true,a.mentors[2]]}:a),现场交接:a.absence,团队独立完成:a.autonomous,团队去向:teamAfter(x),
+  项目招新:a.mail.map(r=>({姓名:invitations[r.id].name,兴趣:invitations[r.id].topic,回信:mailDecision(a,r),后来:invitations[r.id].after[r.way]}))};
+}
 
 </script>
 <script>
@@ -4598,7 +5653,7 @@ const b=(a,title,cls='',off=false)=>button(a,0,title,cls,off);
 const tile=(key,n,cols,rows,cls)=>`<i aria-hidden="true" class="tile ${cls} asset-${key}" style="background-size:${cols*100}% ${rows*100}%;background-position:${(n%cols)/(cols-1)*100}% ${Math.floor(n/cols)/(rows-1)*100}%"></i>`;
 const portrait=n=>tile('faces',n,4,3,'face');
 const art=n=>tile('items',n,6,4,'object');
-const view=n=>n>=36?tile(n<40?'ages':n<44?'city':n<48?'memory':'work',n%4,2,2,'landscape'):tile(n<9?'campus':n<18?'days':n<27?'homes':'street',n%9,3,3,'landscape');
+const view=n=>n>=36?tile(n<40?'ages':n<44?'city':n<48?'memory':n<52?'work':n<56?'term':'faculty',n%4,2,2,'landscape'):tile(n<9?'campus':n<18?'days':n<27?'homes':'street',n%9,3,3,'landscape');
 const idx=i=>String(i+1).padStart(2,'0');
 const pill=t=>`<span class="tag">${t}</span>`;
 const bar=(n,cls='')=>`<span class="bar ${cls}"><i style="width:${clamp(n)}%"></i></span>`;
@@ -4629,8 +5684,9 @@ function front(){
  <p>走近路能省下五分钟。<br>小满问，省下来的时间去哪儿了？</p>
  <div class="start">${saved?go('继续上次的生活','continue'):go('从一年级开始','journey')}
  ${saved?b('journey','重过一生','glass wide'):''}${b('new','直达高三百日','glass wide')}</div>
+ <div class="sideEntrances">${b('practice','<i>?</i> 新手教学 · 跟小满练一手','lessonStart')}${b('termIntro','<i>↗</i> 直达青椒篇','termStart')}</div>
  <div class="sideline">${saved?'<span>'+esc(last.name)+' · '+slotLabel(last)+'</span>':''}${b('life','人生地图','link')}${Object.keys(pastChoices()).length?b('atlas','高三图鉴','link'):''}${b('saves','本机日记 '+saved+' / 3','link')}</div></main>
- <footer class="coverFoot"><span>五分钟的去向　 ·　1.0.1</span><span>按决定自动存档　 ·　可随时离开</span></footer>`;
+ <footer class="coverFoot"><span>五分钟的去向　 ·　1.1.0</span><span>按决定自动存档　 ·　可随时离开</span></footer>`;
 }
 function setup(){
  backdrop(9);
@@ -4672,17 +5728,17 @@ function story(){
  return `<section class="eventstage"><div class="dialogue paper">
  <div class="speaker">${portrait(x.pic)}<b>${names[x.pic]}</b></div>
  <div class="words">${head(eventWhy(x)+'　/　'+people[x.pic][0],x.title,'<small>第 '+g.d+' 天</small>')}<p>${x.body}</p></div></div>
- ${bookend()?guidedSchool()?'<div class="schoolSoon">本周将遇见　'+dispatches[g.run.options[0].id].title+'　·　展开工具可换路、排课或打工</div>':forecastStrip():''}
+ ${bookend()?guidedSchool()?'<div class="schoolSoon">本周将遇见　'+dispatches[g.run.options[0].id].title+'　·　<span>'+b('manual',g.method.manual?'已选排课 ✓':'排课','glass')+'</span></div>':forecastStrip():''}
  ${options('answer',x.opts.map(([t,fx,q])=>{
   const f=parseFx(fx),short=g.c+(f.c||0)<0;
   return [t,(short?'零钱不足　':'')+((f.r||f.k)?g.sub[minIx(g.k)]+' ':'')+effects(f)+(q&&!g.flags[q]?' <u>后续</u>':''),short];
  }),'evopts')}
- <div class="hint">${g.d===1?'从这里开始　·　点选回答，或按 1 / 2 / 3。选择后会自动存档。':'<span>'+g.last+'</span>'}</div>
+ <div class="hint">${g.d===1?'点选回答，或按 1 / 2 / 3。决定会自动存档。':'<span>'+g.last+'</span>'}</div>
  </section>`;
 }
 function placeScreen(){
  backdrop(g.weather==='阵雨'?10:0);
- const due=g.pending.find(x=>x.places&&!x.met);
+ const due=nextPromise();
  if(!g.t&&urgent()){
   const dueNow=g.pending.find(p=>p.places&&!p.met&&p.due===g.d+1);
   const id=g.locations.find(n=>dueNow.places.includes(n)&&g.c+(placeFx(n).c||0)>=0);
@@ -4805,6 +5861,7 @@ function render(){
  document.body.dataset.frame=frame;
  document.body.dataset.page=page;
  $('game').innerHTML=page==='journey'?journeyScreen():mode==='front'?front():mode==='family'?familyDrawScreen():mode==='profile'?profileScreen():mode==='method'?methodPicker():mode==='setup'?setup():topbar()+'<main class="play">'+screens[page]()+'</main>';
+ showCoach();
  window.scrollTo(0,again?offset:0);
 }
 
@@ -4821,7 +5878,7 @@ function familyDrawScreen(){
  <div class="letter"><small>生活　/　${x[2]}</small><h2>${x[0]}</h2><p>${x[1]}</p><div class="ink">${a[1]}</div><small>${x[5]}。</small></div></div>
  <div class="homedetails"><div><small>相处方式　·　信任 ${a[2]}　担心 ${a[3]}</small><b>${a[0]}</b><p>${a[4]}</p></div>
  <div><small>零钱　·　起初 ${q[1]} 元　每周 ${q[2]} 元</small><b>${q[0]}</b><p>${q[3]}</p></div></div>
- <div class="foot"><small>第 ${setupData.draws} 次抽取　·　生活、相处和零钱分别抽取。<br>新手可直接入学，江禾 · ${combinations[setupData.combo].join('、')} · 轻故事。</small>
+ <div class="foot"><small>第 ${setupData.draws} 次抽取　·　生活、相处和零钱分别抽取。<br>直接入学，普通日子会按课表快进，遇到选择会停下。<br>江禾 · ${combinations[setupData.combo].join('、')} · 轻故事。</small>
  <div class="pair">${b('reroll','再抽一次','quiet')}${b('acceptHome','自己选性格和课表','quiet')}${go('直接入学','schoolQuick')}</div></div></section></main>`;
 }
 function whyReview(i){
@@ -5072,32 +6129,14 @@ function coming(){
  if(g.route<0)return '本周的脚印';
  return routes[g.route][0]+' · '+(g.stage==='week'||g.stage==='trait'?g.weekTask:taskLine());
 }
-const guidedSchool=()=>g.week===1&&!g.fullTools&&g.life?.guide!==false;
-function schoolHint(){
- if(g.stage==='place'&&!g.t&&urgent())return '今天有个约定要到期了。赴约之后可以直接休息。';
- if(g.stage==='hand'&&!g.t)return '今晚没有多余的时间了。早点休息也很好。';
- const hints={
-  event:'先选一句想说的话。带「后续」的约定，以后得腾时间去做。',
-  route:'有两件事想去。选今天更想亲自去的那件。',
-  fork:'把这条线往哪个方向走，由你决定。',
-  plan:'选两三个想亲自安排的下午，留出赴约的时间。',
-  place:'地点决定今天能遇见谁。没空就照课表过。',
-  hand:'先点一科，再点手牌。专属牌会自己找到科目。',
-  night:'早点睡，第二天就多一点精力。',
-  cross:'先答复眼前的人。想轻松一点，也可以只聊天。',
-  table:'看牌底的预览。先试能推进目标的那张，再看下一步。',
-  afterCross:'把这件事记下来。周末看看它影响了谁。',
-  chalk:'选两张素材，试着把它们放进不同的栏目。',
-  week:'挑一张想再用的牌。第二周开始，放学街和完整课表都会展开。'
- };
- return hints[g.stage]||'想看心愿单、课表、补课或打工，随时可以展开工具。';
-}
+const guidedSchool=()=>g.week===1&&!g.fullTools;
+
 function topbar(){
  const day=timeName(),s=g.run,after=g.d===100&&['exam','result','apply','end'].includes(g.stage);
- const next=nextExam(),due=g.pending.find(x=>x.places&&!x.met),q=presentNode();
+ const next=nextExam(),due=nextPromise(),q=presentNode();
  const wish=hasThing(s.wish)?'心愿已达成':s.way===2?'工钱 '+s.fromWork+' / '+price(s.wish)+' 元':goods[s.wish][0]+' · '+price(s.wish)+'元';
  if(guidedSchool())return `<header class="schoolStart"><div><strong>第 ${g.d} 天 · ${day.date}</strong><span>精力 ${g.e}　压力 ${g.s}　心情 ${g.m}　¥ ${g.c}</span></div>
- <p>${schoolHint()}</p><nav>${b('allTools','展开全部工具','glass')}${b('menu','菜单','glass')}</nav></header>`;
+ ${isCoached()?'':'<p>普通日子按课表过　·　菜单里可以打开引导</p>'}<nav>${b('allTools','展开全部工具','glass')}${b('menu','菜单','glass')}</nav></header>`;
  return `<header class="hud newhud">
  <button class="today" data-a="dates"><div class="count"><small>${after?'六月':'还剩'}</small><b>${after?'夏':101-g.d}</b></div><div><strong>${day.date}　${day.week}</strong><small>${after?'河岸中学':'第 '+g.week+' 周 · '+g.weather+' · 睡'+g.sleep+'h'}</small></div></button>
  <div class="meters">${['e','s','m','h'].map(k=>`<div class="meter"><span>${stats[k]}<b>${g[k]}</b></span>${bar(g[k],k)}</div>`).join('')}</div>
@@ -5270,7 +6309,7 @@ function pairedExam(){
  backdrop(13);
  const x=g.exam,focus=focusBudget();
  return `<section class="sheet testdesk">${head('河岸中学　/　'+(g.d===100?'最后一场':'校内练习'),exams[g.d]+'，把时间留在哪一科？',pill('每天 '+focus+' 点专注'))}
- <p>每行两科共享专注。点一科集中突破，再点取消。${focus===1?'今天只够照顾一科。':'不选就两科都逐行核对。'}优先回想做成的事，再用练过的专题。</p>
+ <p>每行两科共享专注。点一科集中突破，再点取消。${focus===1?'每行只够核对一科。':focus===2?'偏重一科，另一科只保基础。留空就两科都核对。':'不选就两科都逐行核对。'}优先回想做成的事，再用练过的专题。</p>
  ${[0,1,2].map(row=>`<div class="examrow"><div><b>第 ${row+1} 天</b><small>${x.picks[row]===-1?(focus===1?'保基础':'平分'):'偏重'+g.sub[examOrder[x.picks[row]]]}</small></div>${[row*2,row*2+1].map(k=>{
    const s=examOrder[k],opts=examCards(k),t=examTactic(k),better=opts[3][5]?opts[2]:opts[3];
    return button('prioritize',k,`<strong>${g.sub[s]}</strong>　${opts[t][0]}<small>掌握 ${g.k[s]}　稳定 ${g.r[s]}　·　${focus===1?'保基础或核对':t===1?'可选 · '+better[1].replace('用练过的专题找突破口','已有专题'):better[1]}</small>`,'examfocus '+(x.picks[row]===k?'aimed':''));
@@ -5300,13 +6339,15 @@ function journeyScreen(){
  const hud=`<header class="rail">
  <div class="railLine">${iconTicket}<b>${z.chapter}</b><em></em><span>${z.time}</span></div>
  <div class="railTools">
+ ${x.at!=='last'?oldChapterLink():''}
  ${first?actionButton('profile',0,esc(g.name)+' · '+familyLook(x)[0]+'　换开局','editHome'):''}
- ${!first&&!last?actionButton('book',1,'<i>◷</i> '+x.five*5+' 分钟'+(z.part>=4?'　¥ '+x.cash:''),'timeCoin'):''}
+ ${!first&&!last?actionButton('book',1,'<i>◷</i> '+x.five*5+' 分钟'+(z.part>=4&&!x.career?'　¥ '+x.cash:''),'timeCoin'):''}
+ ${x.career?actionButton('book',4,ranks[postedRank(x)]+' · 团队','railLink jobRail'):''}
  ${b('music',music?'音乐开':'音乐关','railLink musicRail')}
  ${actionButton('book',0,'旧书包','railLink')}${b('menu','菜单','railLink')}
  </div></header>`;
- const renderers={tape:tapeView,defend:defendView,field:fieldView,pause:scenePause,gate:gateScene,paper:paperScene,clock:clockScene,scene:talkScene,plan:plannerView,subjects:subjectsView,table:cardTableView,flip:flipView,write:questionView,end:ticketEnd};
- return hud+`<main class="routeBoard ${panel==='tape'||panel==='defend'||panel==='field'||panel==='plan'||panel==='table'||panel==='subjects'||last?'fullBoard':''}">
+ const renderers={intake:intakeView,roster:rosterView,hearing:hearingView,clinic:clinicView,folio:folioView,tape:tapeView,defend:defendView,field:fieldView,pause:scenePause,gate:gateScene,paper:paperScene,clock:clockScene,scene:talkScene,plan:plannerView,subjects:subjectsView,table:cardTableView,flip:flipView,write:questionView,end:ticketEnd};
+ return hud+`<main class="routeBoard ${panel==='intake'||panel==='roster'||panel==='hearing'||panel==='clinic'||panel==='folio'||panel==='tape'||panel==='defend'||panel==='field'||panel==='plan'||panel==='table'||panel==='subjects'||last?'fullBoard':''}">
  ${renderers[panel](x,z)}</main>`;
 }
 function formerPage(x,z){
@@ -5332,14 +6373,14 @@ function talkScene(x,z){
 }
 function scenePause(x,z){
  const r=x.story.at(-1);
- const dest=x.pause==='hundred'?'高考百日':stations[x.pause].title;
+ const dest=x.returnTerm&&x.pause==='homecoming'?'回到原来的日记':x.pause==='hundred'?'高考百日':stations[x.pause].title;
  return `<section class="afterRide">${smallRow(z.time,r.label)}
  <p>${esc(r.note)}</p><div class="afterBottom"><div class="benefitRow">${chips(r.changes)}</div>${actionButton('next',0,'下一站 · '+dest+'　→','gold',false,true)}</div></section>`;
 }
 function gateScene(x,z){
  const active=x.picks.length;
  return `<section class="paperRide gateRide">
- ${textBlock(x,z)}<div><div class="tutorialNow"><b>${active?'2':'1'} / 2</b>${active?'再选一张牌帮帮他，两张连起来能省五分钟':x.previous?'还是那天放学。先选「看路牌」，沿途可以翻看上次的选择。':'先点亮着的「看路牌」，找一找自己班的队伍'}</div>
+ ${textBlock(x,z)}<div>${isCoached()?'<div class="coachDock"></div>':''}
  <div class="firstHand">${firstCards.map(([a,t,icon],i)=>actionButton('custom',i,
   '<span>'+(active&&i===0?'已打出':idx(i))+'</span>'+art(icon)+labelRide(a,t),
   'firstCard '+(i===0&&!active?'glow':active&&i===0?'down':''),
@@ -5472,29 +6513,31 @@ function questionView(x,z){
 }
 function ticketEnd(x,z){
  const r=chapterResult(x),s=x.flags;
- const title=s.flip?{tech:'晚五分钟的汽水',office:s.receipt?'对得上的两道齿':'陈皮糖纸',teach:'一页新的记录'}[x.position]:s.sharedEnd?'愿意一起晚一点':'下一班车';
- return `<section class="paperRide lastTicket"><div class="ticketPhoto"><div>${illustrated(41)}</div><strong>${esc(g.name)}　/　${esc(title)}</strong></div>
+ const title=x.career?.finalRole?badgeTitle(x):s.termChoice?termJobs[s.termChoice][1]:s.flip?{tech:'晚五分钟的汽水',office:s.receipt?'对得上的两道齿':'陈皮糖纸',teach:'一页新的记录'}[x.position]:s.sharedEnd?'愿意一起晚一点':'下一班车';
+ return `<section class="paperRide lastTicket"><div class="ticketPhoto"><div>${illustrated(x.career?.finalRole?59:s.termChoice?53:41)}</div><strong>${esc(g.name)}　/　${esc(title)}</strong></div>
  <div class="ticketLetter">${smallRow('末班车 · '+x.story.length+' 段记忆',title)}
  <h3>我的去向　·　${esc(r.job)}</h3><p>${esc(z.body)}</p>
  <h3>同行的人</h3><p>${r.who.map(esc).join(' ')}</p>
  <h3>我的问题</h3><p class="lastWords">${x.words?'「'+esc(x.words)+'」':'这一行还空着。今晚决定早点睡。'}</p>
  <small>${x.spent.length?'日记里有 '+x.spent.length+' 个「五分钟」。最后一次留给了「'+esc(x.spent.at(-1))+'」。':'没有人来收这张卷子。'}</small>
  ${x.previous?'<details class="prevNote"><summary>两本日记 · 上一次去了'+esc(x.previous.job||'河岸城')+'</summary>'+x.story.filter(r=>x.previous.paths[r.id]&&x.previous.paths[r.id]!==r.label).map(r=>'<p><b>'+esc(r.title)+'</b>　'+esc(x.previous.paths[r.id])+' → '+esc(r.label)+'</p>').join('')+'</details>':''}
- <div class="lastBtns">${actionButton('book',0,'翻日记','quiet')}${actionButton('copy',0,'下载纪念册','quiet')}${b('front','回首页','quiet')}${x.story[0]?.id==='gate'?b('sameChild','同一家人再来一次','quiet'):''}${b('journey','新的人生　→','gold')}</div></div>
+ <div class="lastBtns">${oldChapterLink()}${actionButton('book',0,'翻日记','quiet')}${actionButton('copy',0,'下载纪念册','quiet')}${b('front','回首页','quiet')}${x.story[0]?.id==='gate'?b('sameChild','同一家人再来一次','quiet'):''}${b('journey','新的人生　→','gold')}</div></div>
  </section>`;
 }
 function travelGuide(){
  const game=mode==='play'&&g.stage==='journey';
  return popup('第一张车票',`<div class="travelGuide">
  <h3>初次来河岸城</h3><p>选「从一年级开始」。先点「看路牌」，再出一张。两张牌配合好，就能省五分钟。开局可以点顶栏的家庭，换名字、性格和家里。决定会自动保存在当前浏览器。</p>
+ ${facultyRoad()}
  <h3>事情挤在同一天</h3><p>点一个目标，再点手牌。牌角的数字是这次能推进的步数。填满就办成，剩下的事来不及也能继续。收工前可撤回，点「用 5 分钟」能再打一张。连携后收工可存一次，最多存三次，加牌时不能再存。</p>
- <h3>长大以后</h3><p>旧书包里有你留下的东西、每一站的后果和牌的用法。到了最后一个难题，试试把牌翻过来。高三可以只过几个关键日子，也能从首页「直达高三百日」进入更细的日历。学校、岗位和成绩是游戏设定。</p>
+ <h3>长大以后</h3><p>旧书包里有你留下的东西、每一站的后果和牌的用法。有时可以翻到牌的背面，再决定要怎么做。高三可以只过几个关键日子，也能从首页「直达高三百日」进入更细的日历。学校、岗位和成绩是游戏设定。</p>
  <p>J 打开旧书包，B 看牌，Esc 打开菜单或关掉弹窗。数字键可选对话或当前手牌。音乐默认关闭。</p>
- ${game?actionButton('guide',0,g.life.guide?'收起牌桌提示':'打开牌桌提示','quiet'):''}</div>`);
+ ${b('practice','新手教学 · 跟小满练一手','gold')}${game?b(isCoached()?'coachOff':'coachOn',isCoached()?'收起沿途引导':'打开沿途引导','quiet'):''}</div>`);
 }
 function journeyBook(which=0){
  const x=g.life;
  const tabs=['沿途日记','手里的牌','家人朋友','旧物与信'];
+ if(x.career)tabs.push('职称与团队');
  let s='<div class="tabs">'+tabs.map((n,i)=>actionButton('book',i,n,which===i?'gold':'quiet')).join('')+'</div>';
  const header=esc(g.name)+' · '+natures[x.temper][0]+' · '+lines5[x.style][0];
  if(which===0){
@@ -5510,6 +6553,8 @@ function journeyBook(which=0){
   s+='<h3>'+familyLook(x)[0]+' · '+familyMode(x)[0]+'</h3><p>'+familyLook(x)[1]+' '+familyMode(x)[1]+'</p><small>'+familyPocket(x)[0]+' · 家人信任 '+x.home+' / 10，达到 7 时多一张手牌。</small>';
   s+='<h3>同行的人</h3><p>同一个目标上，熟悉的人第一次接力多走 1 步。往来达到 2 就能帮忙。</p>';
   s+=Object.entries(bondName).filter(([k])=>x[k]||k==='man'||k==='qi'&&x.flags.gap||k==='min'&&x.flags.liang).map(([k,n])=>'<p><b>'+n+'</b>　'+(k==='qi'&&x.flags.gap?'欠他一次交接':k==='min'&&x.flags.liang==='no'?'只回公事邮件':k==='man'&&quietFriend(x)?'暂时没有联络':'往来 '+x[k])+'</p>').join('');
+ }else if(which===4&&x.career){
+  s+=crewBook(x);
  }else{
   s+='<h3>舍不得扔的东西</h3><div class="benefitRow">'+chips(x.items)+'</div>';
   if(!x.items.length)s+='<p>书包里有一格是空的，正好装得下今天。</p>';
@@ -5535,8 +6580,7 @@ function rideAction(a,i){
   if(a==='refresh')return identityPanel();
   modal.close();return;
  }
- if(a==='guide'){g.life.guide=!g.life.guide;modal.close();}
- else if(!travel(a,i))return;
+ if(!travel(a,i))return;
  save();render();
 }
 document.addEventListener('input',e=>{
@@ -5544,6 +6588,495 @@ document.addEventListener('input',e=>{
   g.life.words=e.target.value;save();
  }
 });
+
+</script>
+<script>
+"use strict";
+// 练习只借用长篇的结算函数，不创建日记，不消耗正式局的随机序列。
+const trialSteps=[
+ ['先选一件事','点「认清站牌」。要填满 4 格，手里只有 3 张牌。','task',0],
+ ['给下一张牌蓄力','点「喘口气」。这次走 1 步，下一张会多走 1 步。','card',0],
+ ['连着做同一件事','点「再核一遍」。基础 1 步，蓄力和核对各加 1 步。','card',1],
+ ['换个目标','站牌已经找到了。点「等一等小满」，把最后一张牌留给她。','task',1],
+ ['熟人能来接力','点「搭一把手」。小满认得你，这一张能走 2 步。','card',2],
+ ['两件事都办到啦','点「收工」。打出配合还能存 5 分钟，往后忙不过来时可以多出一张。','finish',0]
+];
+let lessonPage=0;
+function practice(n=0){
+ lessonPage=n;
+ const x={hand:[{k:2},{k:0},{k:1}],uses:[1,1,1,1],style:0,man:2,picks:[]};
+ const z={targets:[{label:'认清站牌',need:4},{label:'等一等小满',need:2,person:'man'}]};
+ let aim=-1;
+ for(const [,,key,id] of trialSteps.slice(0,n)){
+  if(key==='task')aim=id;
+  if(key==='card')x.picks.push([id,aim]);
+ }
+ const detail=boardScore(x,z),done=n===trialSteps.length;
+ const [title,hint,kind,id]=trialSteps[n]||['下一班车，留给你决定','校门口的一张牌只能做一件事。长大以后，卡牌会跟着你的经历变化。'];
+ const press=(key,j,body,cls)=>{
+  const live=kind===key&&j===id;
+  return button('practiceStep',n,body,cls+(live?' coachAim':''),!live);
+ };
+ const rows=z.targets.map((t,i)=>press('task',i,`<div><b>${t.label}</b><em>${detail.done[i]?'✓ 办成了':detail.progress[i]+' / '+t.need}</em></div>${scaleRail(detail.progress[i],t.need)}`,'errand'+(i===aim?' inFocus':'')+(detail.done[i]?' done':''))).join('');
+ const hand=x.hand.map(({k},i)=>{
+  const used=x.picks.findIndex(a=>a[0]===i),val=used<0?boardScore(x,z,[...x.picks,[i,Math.max(0,aim)]]).lines.at(-1):detail.lines[used];
+  return press('card',i,`<div class="moveHead"><small>${skillNames[k]}</small><b>${used<0?'+':'✓ +'}${val.n}</b></div>${art(suitIcon[k])}<strong>${suitWord[k]}</strong><small>${suitHelp[k]}</small>`,'moveCard suit'+k+(used<0?'':' used'));
+ }).join('');
+ const close=mode==='play'?go('回到刚才那一步','close'):go('从一年级开始','journey')+b('new','直达高三百日','quiet')+b('termIntro','直达青椒篇','quiet');
+ const body=done?`<div class="trialWin"><div>${view(40)}</div><h3>你们赶上了同一班车。</h3>
+ <p>小满从书包里摸出一包饼干，掰开一块。大一点的半块塞进了你手里。</p>
+ <p>先选目标，再出牌。换目标、撤一张都可以。高三的牌左上角是消耗的时段，最下方写着能帮上什么忙。</p>
+ <div class="foot">${b('practice','再练一次','quiet')}<div class="pair">${close}</div></div></div>`:
+ `<div class="trialTalk">${portrait(0)}<div><small>小满陪你练　·　${n+1} / 6</small><h3>${title}</h3><p>${hint}</p></div></div>
+ <div class="trialTasks">${rows}</div><div class="trialHand">${hand}</div>
+ <div class="trialFeet">${button('practiceBack',n,'上一步','quiet',!n)}<span>还可出 ${3-x.picks.length} 张</span>${press('finish',0,'收工　→','gold')}</div>`;
+ popup('新手教学　·　放学路上',`<section class="practiceBoard">${body}<div class="trialNote">不占日记，不影响进度。${b('close',done?'关闭练习':'跳过教学','link')}</div></section>`,'trialModal');
+ modal.querySelector('.coachAim,.trialWin .gold')?.focus({preventScroll:true});
+}
+function handlePractice(a,i){
+ if(a==='practice')practice();
+ else if(modal.open&&modal.classList.contains('trialModal')&&i===lessonPage){
+  if(a==='practiceStep'&&i<trialSteps.length)practice(i+1);
+  if(a==='practiceBack'&&i>0)practice(i-1);
+ }
+}
+// 路线说明按需展开，读者自己决定要不要提前看职业门槛。
+function facultyRoad(){
+ const x=mode==='play'?g.life:null;
+ const part=mode!=='play'?-1:g.stage==='journey'?stations[x.at]?.part:4;
+ const route=[
+  [4,'先去读书','普高可以只过关键日子，也能展开高三百日。走职校或读高职，记得继续升学，在招聘会前选「准备升本」。'],
+  [5,'毕业前留意十月','排两格「准备统一考试」，或修完先修课、攒到 2 点研究，同时选导师推荐和毕业作品。四月选择读研。错过报名还可以当助研，下一年再考。'],
+  [6,'给实验室留一张卡','离组时把「方法说明」做完，再申请博士。来不及，先做半年科研助理也能补上。'],
+  [8,'从答辩室到讲台','答辩后选「准备高校试讲」，含试讲奖励需有 4 点研究，延期则要 5 点。收到回信选「河岸学院 · 讲师」。错过试讲或点数不够，也可以申请两年博士后再回来。'],
+  [9,'首聘三年','第一年陪学生答辩、面试。第二年试着把一件事交给别人。考核时带上一份教学记录，再加一份研究或共建记录。想评职称，拿到邀请后选续聘或独立带组。'],
+  [9,'职称与团队','选岗位方向，改一门课，再补相应的试用或复做。暂留讲师也能先带组。分工时一人负责一件事，帮队友学会带新人。任职满五学年后，把代表作和对应分工页交给同行，再争取高一级职称。']
+ ];
+ const at=part<0||x?.position&&x.position!=='teach'?-1:part===9&&(x.career||x.at==='rankDoor')?route.length-1:route.findIndex(([last])=>part<=last);
+ return `<details class="teacherRoad"><summary>怎样从一年级走到青椒篇？</summary><ol>${route.map(([,title,detail],j)=>`<li${at===j?' aria-current="step"':''}><b>${title}${at===j?'　· 你在这里':''}</b><p>${detail}</p></li>`).join('')}</ol></details>`;
+}
+const isCoached=()=>g.life?.guide??g.guide??true;
+function toggleCoach(on){
+ if(g.life)g.life.guide=on;
+ g.guide=on;
+ modal.close();
+ save();render();
+ if(!on)toast('引导已收起。菜单里能随时打开。');
+}
+const pointTo=(action,i)=>'[data-a="'+action+'"]'+(i==null?'':'[data-i="'+i+'"]')+':enabled';
+const noteFor=(title,hint,action,i)=>({title,hint,aim:action?pointTo(action,i):''});
+function longBoardHint(x,z){
+ const p=x.picks,{done,progress}=boardScore(x,z),to=x.target,t=z.targets[to];
+ if(!turnsLeft(x,z,p)||done.every(Boolean))return noteFor('收工','目标不用全做完。满意就收工，想重排可先撤一张。','ride-bank');
+ if(done[to])return noteFor('换目标','「'+t.label+'」已完成。点另一件还没完成的事，再出牌。','ride-focus',done.indexOf(false));
+ const cards=x.hand.map((card,i)=>({i,card})).filter(({i})=>!p.some(a=>a[0]===i));
+ if(!cards.length)return noteFor('收工','手牌用完了，可以收工或撤回。','ride-bank');
+ const last=p.at(-1);
+ const options=cards.map(({i,card})=>{
+  const v=boardScore(x,z,p.concat([[i,to]])),n=v.lines.at(-1).n;
+  return {i,n,card,score:Math.min(n,t.need-progress[to])*2+Number(card.k===2&&turnsLeft(x,z,p)>1)};
+ });
+ const trial=!p.length&&t.need-progress[to]>=3&&!to;
+ const ideal=trial?options.find(m=>m.card.k===2):last&&last[1]===to&&x.hand[last[0]].k===2?options.find(m=>m.card.k===0):null;
+ const {i,n,card}=ideal||options.sort((a,b)=>b.score-a.score)[0];
+ return noteFor(p.length?'看牌角':'先选目标','正在做「'+t.label+'」。试试「'+(card.gift||suitWord[card.k])+'」+'+n+' 格'+(card.k===2?'，下一张还能多走一步。':'。点其他目标也能换过去。'),'ride-deal',i);
+}
+function routeHint(){
+ const x=g.life,z=sceneFor(x),p=x.picks;
+ if(x.pause)return z.id==='waiting'?noteFor('这次的结果','变化已记进旧书包。点「下一站」接着走。','ride-next'):null;
+ if(z.id==='rankDoor'||x.career&&z.part===9){
+  const advice=careerHint(x,z);
+  if(advice)return advice;
+ }
+ if(z.kind==='clinic'||z.kind==='folio'||z.id==='termReturn')return termHint(x,z);
+ switch(z.kind){
+  case 'gate':return p.length?noteFor('接着出','选一种办法帮他。两张牌连起来能省下 5 分钟。','ride-custom'):
+   noteFor('第一步','点亮着的「看路牌」。先把自己找着，再看谁需要帮忙。','ride-custom',0);
+  case 'paper':return noteFor('翻一面',p.length?'再点一下，去站台验证。':'点卷子，看看背面画了什么。','ride-custom');
+  case 'clock':return p.length===2?noteFor('比一比','两条路都在 16:40 上车。点下面的按钮回到站台。','ride-custom',2):
+   noteFor('两条路','点'+(p.length?'另一条路':'任意一条路')+'，比较走路、等车各花了多久。','ride-custom',p.length?1-p[0]:undefined);
+  case 'subjects':{
+   const a=p.some(i=>i<2),n=p.filter(i=>i>=2).length;
+   return !a?noteFor('选科','先在物理、历史中选一门。','ride-custom',0):n<2?noteFor('再选 '+(2-n)+' 门','从下面四门里选。再点选中的科目可以取消。','ride-custom',[2,3,4,5].find(i=>!p.includes(i))):noteFor('收好课表','选科会改变能报的专业。确认后继续。','ride-custom',6);
+  }
+  case 'plan':{
+   const {spent,locks,issue}=planInfo(x,z,p);
+   const open=locks.flatMap((l,i)=>!l&&!p.includes(i)?[i]:[]);
+   const can=(issue&&p.length?open.find(i=>!planInfo(x,z,p.concat(i)).issue):undefined)??open[0]??-1;
+   if(issue&&can<0)return noteFor('换个组合',issue+'。再点一个选过的项目把时间腾出来。','ride-mark',p[0]);
+   if(!p.length)return noteFor('排时间','最多 '+z.limit+' '+z.unit+'。点想做的事，再点一次可以撤回。灰色项写着原因。','ride-mark');
+   if(issue)return noteFor('还差一步',issue+'。点已选项可以换。','ride-mark',can);
+   return noteFor('已选 '+spent+'/'+z.limit,(can<0?'已经排好。':'还可多选，也可以留空。')+'确认后才结算。','ride-submit');
+  }
+  case 'table':return longBoardHint(x,z);
+  case 'flip':return noteFor('翻牌',x.flipped?'现在是背面的做法。可以翻回去比较，点一项才会决定。':'点牌翻到背面，看看另外两种处理方法。翻牌本身不做决定。',x.flipped?'ride-pick':'ride-flip');
+  case 'defend':return x.objection?noteFor('评委追问','点已划掉的句子恢复，换掉缺少证据的句子再试。','ride-custom',p[0]):p.length===3?noteFor('读给评委','保留的两句就是答辩结论。答错能修改。','ride-custom',5):noteFor('删到两句','点句子划掉，再点恢复。找出材料真正支持的两句。','ride-custom');
+  case 'field':return x.circled.length===2?noteFor('两份底稿','可以交了。想换证据，先点已圈的那张，再圈另一份。','ride-custom',5):noteFor('看记录','点两个地点。最先打开的两份会自动圈上。','ride-custom',z.order.findIndex((_,i)=>!p.includes(i)&&p.length<z.budget||p.includes(i)&&!x.circled.includes(i)));
+  case 'tape':return noteFor('剪一段声音',p.length?'按点选顺序拼接。再点移除，清空后可以选择私藏。':'点片段剪入。已撤回的不能用，也可以整段留给她们。','ride-custom',p.length?cuts.length:undefined);
+  case 'write':return noteFor('留一句话','写给自己，或选择留白。下一站可以下载纪念册。');
+  case 'end':return null;
+ }
+ if(z.id==='waiting')return noteFor('自由选择','你有 5 分钟。看每行小字，决定花掉它，还是存给以后。没有标准答案。','ride-pick');
+ if(z.id==='depth')return noteFor('两种节奏','想尽快进入大学就走关键日子。想排课、打工、组牌，就展开百日。');
+ if(z.id==='termReply'&&x.flags.firstPass)return noteFor('先看回信','通过了。下一步仍可以自己决定去留。','ride-pick');
+ return null;
+}
+
+// 推荐只看手牌与规则预览。既不读取下次随机结果，也不替玩家出牌。
+function deskHint(){
+ const o=g.table,k=o.kind,m=g.method;
+ const stop=t=>noteFor(challenges[k],t,'bank');
+ if(o.bust)return stop('车开走了。点「接受晚点」，之前做的决定仍然算数。');
+ if(completeNow())return stop(k===2&&o.points<6?'已赶上车！现在收手能保住奖励，冲到 6 格会多一份，也可能超时。':'已经办成！点「完成这件事」结算，余下时段不用花完。');
+ const pool=g.hand.map(id=>({id,p:planCard(id),type:typeOf(id)})).filter(c=>!c.p.block);
+ const homeHelp=assistOpen(true)&&(g.t||[1,3,4,5].includes(g.home.house));
+ if(k===1&&o.scores[o.side]>=o.goals[o.side]&&(pool.length||g.t||homeHelp||assistOpen(false)))return noteFor('换到另一边','这边已满。先点另一边的名字，再选一张牌。','side',1-o.side);
+ const safe=pool.map(c=>({...c,v:impact(c.id,c.p)})).filter(c=>k!==2||c.v.hi+o.risk<=o.limit);
+ const rest=k===2&&safe.find(c=>c.type===4&&((!g.spent.length&&m.id===2&&safe.some(j=>j.type===3&&c.p.ap+j.p.ap<=g.t))||o.risk>=o.limit-1));
+ const score=({id,p,v,type})=>{
+  const n=k===1?Math.min(o.goals[o.side]-o.scores[o.side],v.add):v.add;
+  return n*10-p.ap*2+Number(p.method.ready)*3+Number(!!p.combo)+Number(type===o.seq[k===0?o.step:o.side])+Number(p.method.free);
+ };
+ const best=rest||safe.filter(c=>c.v.add>0).sort((a,b)=>score(b)-score(a))[0];
+ if(!best){
+  if(homeHelp)return noteFor('找人帮忙','手里暂时没有合适的牌，看看家里能帮什么忙。','assist',1);
+  if(g.t&&g.refresh)return noteFor('换手牌','暂时没有能稳妥推进的牌，试试换一手。','redraw');
+  if(assistOpen(false))return noteFor('借一张牌','可以用五分钟请朋友帮忙。也可以先收工。','assist',0);
+  return stop(!g.t?'时段用完了。先收工，有些事做到一半也有后文。':k===2?'继续赶有晚点的风险，可以收手。':'能打的牌暂时帮不上忙。可以先收工。');
+ }
+ const {id,p,v}=best;
+ const title='试试「'+cards[id].name+'」';
+ const target=k===0?'照上面的顺序，前进 '+v.add+' 步。':k===1?'给'+(o.side?'家里':names[invitation().p])+'补 '+Math.min(o.goals[o.side]-o.scores[o.side],v.add)+' 格，点名字可以换边。':
+ rest?'先休息，不往前走，留意下张挑战牌。':'再走 '+v.add+' 格，最多用 '+v.hi+' 分钟。满 4 格可以收手。';
+ return noteFor(challenges[k],title+(p.ap?'，花 '+p.ap+' 时段。':'，这张免费。')+target,'play',id);
+}
+function schoolCoach(){
+ const stage=g.stage;
+ const due=nextPromise();
+ const reminder=due?calendar(due.due-1).date+'结束前，'+due.what+'。':'';
+ switch(stage){
+  case 'event':
+   if(bookend())return noteFor('这一周',g.method.manual?'已选亲自排课。先回答，稍后挑选亲自安排的日期。':'先点一句回答。普通日子按课表快进，想自己安排可先点「排课」。','answer');
+   return g.week===1||due?noteFor('今天',reminder+'点一个回应。带「后续」的话，过几天会有回音。','answer'):null;
+  case 'plan':return g.plan.days.length?noteFor('确认课表','选中的日期可以自己安排。其余日子，按计划上课休息。','confirmPlan'):noteFor('挑日子','试试「选三天」，也可自己点日期或直接用课表。','planAll',1);
+  case 'route':return noteFor('选一封信','这周想亲自去见谁？先选一条线，遇见时再决定怎么做。','route');
+  case 'fork':return noteFor('约定','选一条你愿意继续的路。以后的来信会跟着变。','fork');
+  case 'cross':
+   if(g.method.direct||g.run.kind===3)return noteFor('只聊天','再点一句回应才会继续。这次不用出牌。','cross');
+   return noteFor('碰到一件事',reminder+'前两个回应会开牌桌。只想讲两句，就点「只聊天」再选回应。','cross',0);
+  case 'table':return deskHint();
+  case 'afterCross':return noteFor('记下结果',reminder+'点右下角继续。想看事情的起因可以翻翻往事。','afterCross');
+  case 'evolve':return noteFor('选一种打法','点选进阶方向，以后打出配合时会用上。','evolve');
+  case 'place':{
+   const id=due&&g.locations.find(n=>due.places.includes(n)&&g.c+(placeFx(n).c||0)>=0);
+   if(id!=null)return noteFor('赴约',reminder+'选带「赴约」的地点。按课表不会替你去。',!g.t&&urgent()?'meetOnly':'visit',id);
+   return noteFor('放学后',reminder+'选个地点再练牌。想跳过今天可以按课表过。','visit');
+  }
+  case 'hand':{
+   const can=g.hand.map(i=>[i,planCard(i)]).filter(([,p])=>!p.block);
+   const gap=g.hurdles[g.sel],pair=gap>=0&&hurdles[gap],last=g.spent.at(-1);
+   const started=pair&&last!=null&&cards[last].type===pair[1]&&g.priorSubject===g.sel;
+   const matches=k=>can.filter(([i,p])=>p.target===g.sel&&cards[i].type===k);
+   const correction=pair&&(started?matches(pair[2])[0]:matches(pair[1]).find(([,a])=>matches(pair[2]).some(([,b])=>a.ap+b.ap<=g.t&&g.e+(a.f.e||0)+(b.f.e||0)>=0&&g.c+(a.f.c||0)+(b.f.c||0)>=0)));
+   const c=correction||can.find(([,v])=>v.combo)||can[0];
+   return c?noteFor('加练',correction?g.sub[g.sel]+'可以订正。'+pair[3]+'，两张都用在同一科。':'通用牌会练'+g.sub[g.sel]+'。左上角是时段消耗，打完可以直接睡。','play',c[0]):noteFor('早点睡','今天可以收工了。没花掉的时段也能恢复精力。','quickSleep');
+  }
+  case 'night':return noteFor('今晚','选个作息，明早见。','sleep');
+  case 'chalk':{
+   const [a,c]=g.issue.slots;
+   return a<0?noteFor('黑板报','选一张点「上墙」，让全班看见。想跳过可交给值日生。','post',c===0?1:0):
+    c<0?noteFor('写私信','换一张素材，点「私信」。两张纸条不能相同。','privateLetter',a===0?1:0):
+    noteFor('寄出去','确认后放进信封，两天后再看回信。','publishPage');
+  }
+  case 'week':return noteFor('挑一张新牌','点想带走的牌。新学会的牌能在牌组里调整。','draft');
+  case 'trait':return noteFor('新习惯','选一种习惯，以后遇到对应的情况会自动生效。','learn');
+  case 'exam':return noteFor('怎么考',focusBudget()===1?'每行可点一科核对，留空保基础。也可以直接交六科。':(focusBudget()===2?'偏重一科会让另一科只保基础。':'每行可偏重一科，再点取消。')+'留空就平分，直接交六科。','handIn');
+  case 'result':return noteFor('成绩单',g.d===100?'看完分数，去填报志愿。':'先收起成绩单，接着和家里商量。','result');
+  case 'familyMeeting':return noteFor('和家里商量','点一项约定。这会影响之后几周的生活。','familyAnswer');
+  case 'apply':{
+   const line=g.tests.at(-1).total;
+   const fits=i=>eligible(i)&&majors[i][2]<=line;
+   const backup=majors.findIndex((_,i)=>fits(i));
+   if(g.priority.some(fits))return noteFor('看一遍顺序','已有够分的选择。最多三项，按顺序录取，再点可取消。','confirm');
+   if(backup<0)return noteFor('征集志愿','这轮没有够分的选项。填好意向提交后，可以参加征集。',g.priority.length?'confirm':'major');
+   if(g.priority.length===3)return noteFor('都未达线','三项都够不着。可以点掉一个志愿，换成够分的。','major',g.priority[2]);
+   return noteFor('填志愿',g.priority.length?'当前还没有够分的志愿。可以加一个保底。':'按喜好排序，至少填一项。亮框是够分的例子。','major',backup);
+  }
+  case 'end':return noteFor('毕业啦','可以留一句话。点「继续我的人生」，带着这本日记去下一站。','graduate');
+  case 'outing':return g.run.session?.done?noteFor('放学街','记下今天的收入或收获。','outNext'):noteFor('放学街','点一项决定今天怎么做。','doOuting');
+ }
+ return null;
+}
+function pointAtCoach(){
+ const el=document.querySelector('#game .coachAim, #game .coachGroup');
+ if(!el)return;
+ el.scrollIntoView({block:'center',inline:'center'});
+ el.focus({preventScroll:true});
+}
+function showCoach(){
+ if(mode!=='play')return;
+ const story=g.stage==='journey',root=$('game');
+ const note=isCoached()&&(story?routeHint():schoolCoach());
+ if(!note)return;
+ const option=note.aim&&root.querySelector(note.aim);
+ const group=option&&!note.aim.includes('data-i')&&option.closest('.rideOptions,.evopts,.paths,.planGrid,.officeWays,.firstHand,.majorGrid,.pinboard,.schoolweek,.draftLines,.tapeTrack,.meetchoices,.examrow');
+ const target=group||option;
+ const box=document.createElement('aside');
+ box.className='pathCoach';
+ box.setAttribute('aria-label','新手引导');
+ const where=target?b('coachAim','定位','coachGo'):'';
+ box.innerHTML=`<div id="nextMove" aria-live="polite"><strong>${esc(note.title)}</strong>${esc(note.hint)}</div><div>${where}${b('coachOff','收起','coachOff')}</div>`;
+ if(target){
+  target.classList.add(group?'coachGroup':'coachAim');
+  if(group)target.tabIndex=-1;
+  target.setAttribute('aria-describedby','nextMove');
+ }
+ const dock=root.querySelector('.coachDock');
+ if(dock){dock.replaceWith(box);box.classList.add('onPaper');}
+ else root.insertBefore(box,root.querySelector('main'));
+}
+
+</script>
+<script>
+"use strict";
+function oldChapterLink(){
+ return canResumeTerm(g)?b('oldTerm','补玩首聘与晋升','gold copyTerm'):'';
+}
+function openTerm(a,i){
+ const free=slots.indexOf(null);
+ if(a==='termIntro'||a==='oldTerm'||a==='careerIntro'){
+  const later=a==='careerIntro',intro=a!=='oldTerm';
+  const program=later?secondTermStarts:termStarts;
+  const back=slots.map((s,j)=>canResumeTerm(s)?button('termStart',3+j,'<b>接着第 '+(j+1)+' 本日记 · '+esc(s.name)+'</b><small>从两周后的回信继续，最后回到旧日记停下的地方。</small>','termPath prior'):'').join('');
+  const opts=intro?program.map(([title,detail],j)=>button('termStart',j+(later?6:0),'<b>'+title+'</b><small>'+detail+'</small>','termPath')).join(''):'';
+  popup(later?'青椒篇　·　职称与团队':intro?'青椒篇　·　第一届学生':'从那封回信接着写',`<div class="termIntro">
+  <div class="helloTerm">${view(later?57:52)}<div><b>河岸学院</b>　${later?'第二聘期':'青年教师'}</div></div>
+  ${intro?'<div class="phaseTabs">'+b('termIntro','从首聘开始',later?'quiet':'activePhase')+b('careerIntro','职称与带组',later?'activePhase':'quiet')+'</div>':''}
+  <p>${later?'选一段首聘已通过的前情，从讲师开始。评副教授、排项目经费、带两名硕士生和一位同事。任职满五学年后，还能再申报高一级职称。':intro?'同事们把刚入职的青年教师叫作「青椒」。你和导师组一起带两名学生。陪他们走到毕业。选择续聘，还能评职称、组建团队。':'当年，林禾和小周的故事只写到那封回信。你可以从这里接着带他们到毕业、参加考核，留校可以接着评职称、带组。最后再翻回原来的结尾。'}</p>
+  <small>${free>=0?'另存到第 '+(free+1)+' 本空白日记，保留原有进度。':'三本日记都已满。本次只能临时试演，回首页或刷新后不保留这段进度。'}</small>
+  ${back&&!later?'<h3>沿用旧日记的经历</h3>'+back:''}
+  ${intro?'<h3>'+(later?'选择第二聘期的起点':'选一段前情直接入职')+'</h3><div class="termPaths">'+opts+'</div>':''}
+  ${intro?facultyRoad():''}
+  </div>`,'termPicker');
+  return;
+ }
+ if(a!=='termStart'||!modal.open||!modal.classList.contains('termPicker'))return;
+ if(i===6||i===7)beginSecondTerm(i-6,((Date.now()^Math.floor(Math.random()*1e9))>>>0));
+ else if(i>=3){if(!resumeTerm(slots[i-3]))return;}
+ else if(termStarts[i])beginTerm(i,((Date.now()^Math.floor(Math.random()*1e9))>>>0));
+ else return;
+ slot=free;mode='play';startingJourney=false;replayPending=null;modal.close();save();render();
+ if(slot<0)toast('临时试演 · 不写入日记');
+}
+function clinicView(x,z){
+ const {rows,choices,cost,limit,issue}=z.desk;
+ const groups=rows.map(([name,event,reason,items],j)=>`<div class="officeRow">
+  <div class="officeName"><strong>${name}</strong><b>${event}</b><small>${reason}</small></div>
+  <div class="officeWays">${items.map(([title,n,tip],k)=>{
+   const id=3*j+k,sel=choices[j]===id;
+   return actionButton('custom',id,`<em>${sel?'✓ ':''}${n?n+' 格':'不占时间'}</em>${labelRide(title,tip)}`,'mentorWay'+(sel?' choseWay':''),false,true);
+  }).join('')}</div></div>`).join('');
+ const extra=x.five?actionButton('custom',9,x.extra?'退回 5 分钟':'用 5 分钟加一格','pencil'):'';
+ return `<section class="paperRide termPaper">
+ <div class="termBanner"><div>${smallRow(z.time,z.title)}<p>${z.body}</p></div>
+ <div class="officeTime"><strong class="${cost>limit?'alertTime':''}">${cost} / ${limit} 格</strong>${scaleRail(Math.min(cost,limit),limit)}${extra}</div></div>
+ <div class="officeHours">${groups}</div>
+ <div class="planTail"><span aria-live="polite">${issue||'都排好了。'+(cost>3?'确认后会使用五分钟。':cost<=1?'空出两格休息，心气额外 +1。':'没有用到的五分钟会保留。')}</span>
+ ${actionButton('custom',10,'发出时间表　→','gold',!!issue)}</div></section>`;
+}
+function folioView(x,z){
+ const {docs,items,pass,need}=z.folder;
+ const rows=docs.map(({kind,title,detail},i)=>{
+  const picked=x.picks.indexOf(i);
+  return actionButton('custom',i,`<em>${picked===-1?'＋':'✓ '+(picked+1)}　${['教学','研究','共建'][kind]}</em>${labelRide(title,detail)}`,
+   'mentorWay dossier doc'+kind+(picked===-1?'':' choseWay'),picked===-1&&items.length===2,true);
+ }).join('');
+ return `<section class="paperRide termPaper annual">
+  <div class="termIntroCol"><div class="briefPic">${view(54)}</div>${smallRow(z.time,z.title)}<p>${esc(z.body)}</p>
+  <div class="filePack"><b>档案袋　${items.length} / 2</b>${[0,1].map(i=>'<span>'+idx(i)+'　'+(items[i]?.title||'待放入')+'</span>').join('')}</div></div>
+  <div class="briefCase"><div class="fileGrid">${rows||'<p>这一期还没有可交的记录。可以递一份说明，向学院申请补评。</p>'}</div>
+  <div class="planTail"><span aria-live="polite">${pass?'两类材料齐全。':('还缺'+need.join('和')+'。')}</span>${actionButton('custom',9,pass?'送交评审　→':docs.length?'按现有材料交　→':'递交说明　→','gold',!items.length&&!!docs.length)}</div></div>
+  </section>`;
+}
+function termHint(x,z){
+ if(z.id==='termReturn'){
+  const p=x.picks,left=reviewGaps(x);
+  if(!left.length)return noteFor('材料齐了','可以递交。拿到邀请后，再决定留不留下。','ride-submit');
+  const {locks}=planInfo(x,z);
+  const fill=[0,2,1].find(i=>!p.includes(i)&&!locks[i]&&reviewGaps(x,p.concat(i)).length<left.length);
+  if(fill!=null)return noteFor('补评',left.length===2?'两项都缺，互听课和社区试讲刚好三格。':'还缺'+left[0]+'，点亮框的安排能补上。','ride-mark',fill);
+  const drop=p.find(i=>reviewGaps(x,p.filter(k=>k!==i)).length===left.length)??p[0];
+  return noteFor('再排一次','现在交将不续聘。可以先点已选项腾出时间，再补缺项。','ride-mark',drop);
+ }
+ const next=(title,t,i)=>noteFor(title,t,'ride-custom',i);
+ if(z.kind==='clinic'){
+  const {choices,cost,limit}=z.desk;
+  const k=choices.findIndex(n=>n==null);
+  if(cost>limit)return next('时间超了',x.five&&!x.extra?'改选花费更少的办法，或多用五分钟。':'每行都能替换，改成占用更少的安排。',x.five&&!x.extra?9:choices.find(n=>n%3!==0));
+  if(k>=0)return next('分配时间','每行选一项。已经学会的事可以放心让学生自己做。点同一行的其他项能替换。',k*3);
+  return next('最后看看','还有想陪他们做的事吗？确认后就去答辩和面试。',10);
+ }
+ if(z.kind==='folio'){
+  const {docs,pass}=z.folder;
+  if(!docs.length)return next('递交说明','这次没有可交的记录，先递说明，再决定要不要补评。',9);
+  if(pass)return next('准备好了','核对档案袋，再送交学院。',9);
+  if(x.picks.length===2)return next('同类材料','两份属于同一类要求。可以点亮着的材料撤下，也能先交再补评。',x.picks[1]);
+  const other=docs.findIndex((d,i)=>!x.picks.includes(i)&&(!x.picks.length?d.kind===0:(d.kind===0)!==(docs[x.picks[0]].kind===0)));
+  return next('装档案','点材料放入，再点撤回。一份教学，加一份研究或共建。现有材料不齐可以补评。',other<0?x.picks.length?9:0:other);
+ }
+ return null;
+}
+
+</script>
+<script>
+"use strict";
+function crewControl(id,body,cls,off=false,label=''){
+ const html=actionButton('custom',id,body,cls,off);
+ return label?html.replace('<button ','<button aria-label="'+esc(label)+'" '):html;
+}
+function rosterView(x,z){
+ const a=x.career,d=z.sheet;
+ const rows=d.jobs.map(t=>{
+  const j=t.j;
+  const options=groupMembers.map((m,i)=>{
+   const curr=t.id===i,where=d.jobs.find(v=>v.id===i&&v.j!==j),bonus=i===a.convener;
+   const marker=m.wish===j?'想学':m.skill[j]===2?'拿手':'新手';
+   const html=`<strong>${curr?'✓ ':''}${m.name} <em>+${m.skill[j]+Number(bonus)}</em></strong>
+   <small>${where?'换岗 · ':bonus?'轮值 · ':''}${marker}</small>`;
+   return crewControl(j*3+i,html,'memberPick'+(curr?' assigned':'')+(where?' borrowed':''),false,t.title+'，'+m.name+'，'+marker+'，准备 '+(m.skill[j]+Number(bonus))+' 格'+(curr?'，已选':''));
+  }).join('');
+  const bonus=x.five?crewControl(15+j,t.coach?'✓ 退回陪练':'陪练 +1','pairUp'+(t.coach?' coaching':''),false,(t.coach?'撤销':'安排')+t.title+'的五分钟陪练'):'';
+  const cost=`<div class="grantControl">
+   ${crewControl(12+j,'−','lessGrant',!t.grant,'减少一份'+t.title+'经费')}<b>${t.grant} 份</b>${crewControl(9+j,'＋','moreGrant',!d.left||t.grant>=3,'增加一份'+t.title+'经费')}
+  </div>`;
+  return `<div class="dutyLine${t.ready?' dutyReady':''}">
+   <div class="jobTitle"><small>${idx(j)}　目标 ${t.need} 格</small><strong>${t.title}</strong>${t.prepaid?'<small>已预付 1 格</small>':''}</div>
+   <div class="DutyNames">${options}</div><div class="dutyCost">${cost}${bonus}</div>
+   <div class="dutyWork">${scaleRail(Math.min(t.need,t.work),t.need)}<b>${!t.who?'等人来':t.ready?'✓ 就绪'+(t.work>t.need&&t.grant+Number(t.coach)?' · 可省 '+Math.min(t.grant+Number(t.coach),t.work-t.need)+' 格':''):'差 '+(t.need-t.work)+' 格'}</b></div>
+  </div>`;
+ }).join('');
+ const lead=groupMembers[a.convener].name+'轮值，多 1 格。';
+ const issue=!d.staffed?'三行都要选人。点已经在别处的人能换岗。':d.count<3?'有 '+(3-d.count)+' 项没准备好，可以先出发。':'三个岗位都准备好了。';
+ const learning=d.jobs.filter(t=>t.wish).length;
+ const book=d.coaching>=0?'预留五分钟陪练「'+groupTasks[d.coaching]+'」，确认后扣除。':x.five?'五分钟可陪练一项。':'没有额外的五分钟。';
+ return `<section class="paperRide crewSheet">
+ <div class="teamTop">
+ <div class="teamPicture">${view(57)}</div>
+ <div>${smallRow(z.chapter+'　·　'+z.time,z.title)}<p>${z.body}</p></div>
+ <div class="alloc"><strong>剩 ${d.left} / ${a.budget} 份</strong>${scaleRail(d.left,a.budget)}<small>留下的经费可应急</small></div>
+ </div>
+ <div class="dutyLegend"><span>${lead}${book}</span>${actionButton('clear',0,'重新排','pencil',!x.picks.length)}</div>
+ <div class="dutyTable">${rows}</div>
+ <div class="planTail"><span aria-live="polite">${issue}${d.staffed?learning?' '+learning+' 人能试试自己想学的事。':' 还没有人分到想学的工作。':''}</span>${crewControl(18,'发出分工　→','gold',!d.staffed)}</div>
+ </section>`;
+}
+function intakeView(x,z){
+ const a=x.career,d=z.inbox;
+ const letters=d.rows.map(({id,peer,way},j)=>{
+  const student=invitations[id],partner=groupMembers[id].name;
+  const options=[
+   [a.role==='lead'?'我来带一学期':'和任青共同指导','每周三见 · 留下带教记录'],
+   ['请'+partner+'来示范',peer?'带一次'+student.topic+' · 不占周三':partner+'还没学会带新人'],
+   [id===1?'约社区走访日':'邀请来听公开课','告诉对方时间和地点']
+  ];
+  const choices=options.map(([title,detail],i)=>crewControl(j*3+i,`<em>${way===i?'✓':i===1&&!peer?'×':idx(i)}</em><span>${labelRide(title,detail)}</span>`,'mentorWay casePiece'+(way===i?' choseWay':''),i===1&&!peer,student.name+'，'+title+'，'+detail+(way===i?'，已选':''))).join('');
+  return `<section><div class="newLetter"><h3>${student.name}　·　${student.topic}</h3><p>${student.line}</p></div>${choices}</section>`;
+ }).join('');
+ return `<section class="paperRide crewSheet hearingSheet intakeSheet">
+ <div class="teamTop"><div class="teamPicture">${view(z.image)}</div><div>${smallRow(z.chapter+' · '+z.time,z.title)}<p>${z.body}</p></div></div>
+ <div class="evidencePair">${letters}</div>
+ <div class="planTail"><span aria-live="polite">${d.issue||(d.mine?'给自己留出每周三，带完这一个学期。':'周三留给自己，心气 +1。')}</span>${crewControl(6,'寄出两封回信　→','gold',!!d.issue)}</div>
+ </section>`;
+}
+function postedRank(x){
+ const a=x.career;
+ return a.finalRank??(a.rank+Number(x.at==='newBadge'&&!!a.promoted));
+}
+function hearingView(x,z){
+ const a=x.career,f=z.file;
+ const works=caseNames.map((label,j)=>{
+  const reason=f.open[j]?'符合方向，有原始记录':!a.done[j]?'本期没有做完':'不属于这次方向';
+  return crewControl(j,`<em>${f.task===j?'✓ ':''}${reason}</em><span>${labelRide(label,caseNotes[j])}</span>`,'mentorWay casePiece'+(f.task===j?' choseWay':''));
+ }).join('');
+ const names=groupMembers.map((m,i)=>{
+  const job=a.crew.indexOf(i);
+  return crewControl(i+3,`<em>${f.id===i?'✓ ':''}${m.post}</em><span>${labelRide(m.name,groupTasks[job]+(job===a.rescue?' · 由你补位':' · '+caseNotes[job]))}</span>`,'mentorWay casePiece'+(f.id===i?' choseWay':''));
+ }).join('');
+ const issue=!f.complete?'两栏各选一项，再点可撤下。':f.pass?'代表作、分工和带教经历能对上。':'还缺'+f.needs.join('和')+'。按此提交会延后一轮。';
+ return `<section class="paperRide crewSheet hearingSheet">
+ <div class="teamTop"><div class="teamPicture">${view(56)}</div><div>${smallRow(z.time+' · 申报'+nextRank(a),z.title)}<p>${z.body}</p></div></div>
+ <div class="witnessRow"><strong>${ranks[a.rank]}　→　${nextRank(a)}</strong><span>${z.note}　${a.absence}</span></div>
+ <div class="evidencePair"><section><h3>01　我的代表作</h3>${works}</section><section><h3>02　原始分工页</h3>${names}</section></div>
+ <div class="planTail"><span aria-live="polite">${issue}</span><div class="pair">${crewControl(7,'本轮不申报','quiet')}${crewControl(6,'送交同行　→','gold',!f.complete)}</div></div>
+ </section>`;
+}
+function crewBook(x){
+ const a=x.career;
+ const role=a.finalRole||a.role||(a.hadGroup?'lead':'share');
+ const now=postName(postedRank(x),role);
+ const summary=`<h3>${now}</h3><p>${tracks[a.track]}型　·　${a.review||'准备申报副教授'}</p>`;
+ const reason=a.promoted==null?'':`<p>下一轮评议　${a.request}。${a.promoted?'获聘'+nextRank(a)+'。':'保留现职。'}</p>`;
+ if(a.budget==null)return summary+'<p>留校后的教学、团队和职称会分别记在这里。申报条件是河岸学院的故事设定。</p>';
+ const roster=groupMembers.map((m,i)=>{
+  const job=a.crew?.indexOf(i)??-1;
+  const jobNote=job<0?'等你分工':groupTasks[job]+' · '+a.funds[job]+' 份'+(a.coach===job?' · 陪练':'')+(a.done[job]?(a.rescue===job?' · 老师补位':' · 完成'):' · 未完成');
+  return `<div class="staffLine"><b>${m.name}　${m.post}${a.convener===i?'　· 轮值':''}</b><p>「${m.request}」</p><span>${jobNote}${(a.mentors?.[i]||a.joint&&i===1)?'　· 能带新人':''}</span></div>`;
+ }).join('');
+ const mail=a.mail?'<h3>项目招新 · 两封回信</h3>'+a.mail.map(r=>'<p>'+invitations[r.id].name+' · '+mailDecision(a,r)+'。'+invitations[r.id].after[r.way]+'</p>').join(''):'';
+ return summary+reason+`<h3>小满桥项目　·　${a.ceiling??a.budget} 份额度</h3><p>${a.scope?esc(a.scope)+'。':''}${a.reserve!=null?'剩 '+a.reserve+' 份。':'学院经费不从个人零钱支出。'}${a.storm?'雨夜 · '+a.storm+'。':''}${a.absence?'现场交接 · '+a.absence+'。':''}</p>${roster}${mail}`;
+}
+// 所有提示只读当前方案，资格和缺项与实际结算来自同一套函数。
+function crewCue(x,z){
+ const d=z.sheet,pick=(s,i)=>noteFor('团队分工',s,'ride-custom',i);
+ const row=d.jobs.find(t=>!t.who);
+ if(row){
+  const unused=groupMembers.map((m,i)=>i).filter(i=>!d.jobs.some(t=>t.id===i));
+  const wish=unused.find(i=>groupMembers[i].wish===row.j);
+  const best=wish??unused.sort((i,k)=>groupMembers[k].skill[row.j]-groupMembers[i].skill[row.j])[0];
+  return pick('先给「'+row.title+'」选人。拿手的做得快，想学的完成后更容易带新人。',3*row.j+best);
+ }
+ const short=d.jobs.find(t=>!t.ready),waste=d.jobs.find(t=>t.work>t.need&&(t.grant||t.coach));
+ if(short){
+  if(d.left&&short.grant<3)return pick('点加号给「'+short.title+'」拨经费。留一份，突发事件时还能用。',short.j+9);
+  if(waste)return pick('「'+waste.title+'」多出一格，先收回，再挪给需要的人。',waste.j+(waste.grant?12:15));
+  if(x.five&&d.coaching<0)return pick('可陪练一次，发出分工才花五分钟。也可以调换人选。',short.j+15);
+  return pick('有工作还没备好。可以换岗，也可以先出发，途中再补。',18);
+ }
+ if(waste)return pick('都够了。「'+waste.title+'」多出一格，可先收回。',waste.j+(waste.grant?12:15));
+ return pick(d.left?'准备好了。留下的经费可以应急。':'都够了，没有机动经费。想换岗可以直接点另一位。',18);
+}
+function careerHint(x,z){
+ const p=x.picks,a=x.career;
+ if(z.kind==='roster')return crewCue(x,z);
+ if(z.id==='rankDoor')return noteFor('评副教授','两条路都能晋升。点选一个方向，再准备相应的代表作。','ride-pick');
+ if(z.id==='rankPlan'||z.id==='oneMoreYear'){
+  const early=z.id==='rankPlan',must=early?[0,a.track?2:1]:['本方向有记录的代表作','相应的分工页','带新人的实例'].flatMap((s,i)=>a.reviewNeeds.includes(s)?[i]:[]);
+  const {locks}=planInfo(x,z),i=must.find(i=>!p.includes(i));
+  if(i==null)return noteFor('准备齐了','余下的时间可以自由安排，提交后查看评审。','ride-submit');
+  const spare=p.find(j=>!must.includes(j));
+  return locks[i]?noteFor('时间不够','可点已选项腾时间，或按现有情况提交。','ride-mark',spare):
+   noteFor('准备材料','还需要「'+z.items[i].label+'」。点击已选项可以撤下。','ride-mark',i);
+ }
+ if(z.id==='groupOffer')return noteFor('带组资格','职称与带组分开。已接手可继续主持，还没有经验可以先试带。','ride-pick');
+ if(z.id==='staffMeet')return noteFor('选轮值','三个人都在组里。选谁来协调，谁就多 1 格准备。','ride-pick');
+ if(z.kind==='intake'){
+  const d=z.inbox,missing=d.rows.findIndex(r=>r.way<0);
+  const prompt=(line,i)=>noteFor('招新回信',line,'ride-custom',i);
+  if(d.mine>1)return prompt('周三只能带一人。可以请伙伴示范或推荐公开活动。',d.rows[1].peer?4:5);
+  if(missing<0)return prompt('现在可以寄信。两封回信都会留在「团队」里。',6);
+  const row=d.rows[missing];
+  return prompt('为'+invitations[row.id].name+'选一份回复。再点一次可以撤回。',3*missing+(!d.mine?0:row.peer?1:2));
+ }
+ if(z.kind==='hearing'){
+  const f=z.file,primary=rankAim(x),active=f.open[primary]?primary:f.open.findIndex(Boolean);
+  const aim=(title,s,i)=>noteFor(title,s,'ride-custom',i);
+  if(f.task<0)return aim('第一栏','选自己做过的代表作。'+(active>=0?'亮框的记录符合方向。':'这次没有合适的成品，可以先送审听反馈。'),active<0?primary:active);
+  if(active>=0&&!f.open[f.task])return aim('换一份','这份尚未完成或不合方向，点亮框可换一份。',active);
+  if(!f.match)return aim('核对分工','选这项工作最初分给的那个人。点顶栏的「团队」能查看当年排班。',3+a.crew[f.task]);
+  return aim('同行评议',f.pass?'材料能互相印证，可以送审。':'还缺'+f.needs.join('和')+'，现有材料可先听反馈。',6);
+ }
+ return null;
+}
 
 </script>
 <script>
@@ -5560,7 +7093,7 @@ function toast(t){
  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2700);
 }
 function save(){
- if(!g||mode!=='play')return;
+ if(!g||mode!=='play'||slot<0)return;
  g.saved=Date.now();slots[slot]=g;
  try{localStorage.setItem(key+slot,JSON.stringify(g));}
  catch{if(persist)toast('浏览器不允许写入。进度仅在此窗口有效。');persist=false;}
@@ -5601,7 +7134,8 @@ function saves(choose=false){
 }
 function help(){
  if(mode==='front'||(mode==='play'&&g.stage==='journey'))return travelGuide();
- popup('怎样走过这100天',`<div class="manual">
+ popup('怎样走过这100天',`<div class="manual">${b('practice','跟小满练一手','quiet')}
+ ${facultyRoad()}
  <h3>什么时候要我做决定？</h3><p>周初看看谁会来找你。回应眼前的人，余下的日子沿用你的课表。想自己挑故事、出门练牌或排班，可以先点「换条路」「排课」「打工」「补课」。之前答应的事撞在同一天，才会停下来二选一。加练日期会沿用，排课里可清空。</p>
  <h3>把一手牌用在眼前的事上</h3><p>理清顺序时按提示依次打牌。两头跑时先选帮谁，两边各有目标，做满哪边就拿到哪边的回报。赶车时每张牌会花掉不同的时间，超过倒计时就晚点。满4格可收手，满6格有额外回报。现场可以直接收工，也能在回应前选「只聊天」。故事照常继续。</p>
  <p>点顶栏的打法名看招式，可以指定一张常带的牌。练到二级后，每个现场首次打出留牌都能代替任意步骤。在两个不同的下午打成配合，周末选一次进阶。现场做成事情且打出配合，打成时练的那科可以在考试时回想起来。随后7天的普通课表会沿用你的打法，主攻与轮换复习都能多练。有人会因此来找你。家里信任达到45或做过家事，可以请家人帮忙。朋友信任达到4或一起做过事时，可以花5分钟请对方递给你一张不占时段的万能牌，失约要先解释。每场只能请一方帮忙。</p>
@@ -5670,14 +7204,18 @@ function dayBrief(d){
  return g.log.filter(x=>x[0]===d).map(([,n,t])=>`<p><b>${esc(n)}</b>　${esc(t)}</p>`).join('')||'<p>今天还没做决定。</p>';
 }
 function menu(){
- popup('放下书包',`<p>${persist?'已存到本机第 '+(slot+1)+' 本日记。':'仅当前窗口保留进度。'}　${esc(g.name)} · ${slotLabel(g)}</p>
- <div class="menurows">${b('close','接着玩','gold')}${b('help','玩法与按键','quiet')}${b('life','人生地图','quiet')}${b('screen','切换全屏','quiet')}${b('saves','其他存档','quiet')}${b('front','返回首页','quiet')}</div>`,'compact');
+ popup('放下书包',`<p>${slot<0?'正在临时试演，回首页后不保留进度。':persist?'已存到本机第 '+(slot+1)+' 本日记。':'仅当前窗口保留进度。'}　${esc(g.name)} · ${slotLabel(g)}</p>
+ <div class="menurows">${b('close','接着玩','gold')}${b('practice','新手教学 · 练一手','quiet')}${b(isCoached()?'coachOff':'coachOn',isCoached()?'收起沿途引导':'打开沿途引导','quiet')}${b('help','玩法与按键','quiet')}${b('life','人生地图','quiet')}${b('screen','切换全屏','quiet')}${b('saves','其他存档','quiet')}${b('front','返回首页','quiet')}</div>`,'compact');
 }
 function download(record=keepsake(),filename='这题不考-毕业纪念册.json'){
  const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.download=filename;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 function act(a,i){
+ if(a==='practice'||a==='practiceBack'||a==='practiceStep')return handlePractice(a,i);
+ if(a==='coachOff'||a==='coachOn')return toggleCoach(a==='coachOn');
+ if(a==='coachAim')return pointAtCoach();
+ if(a==='termIntro'||a==='termStart'||a==='oldTerm'||a==='careerIntro')return openTerm(a,i);
  if(a.startsWith('ride-'))return rideAction(a.slice(5),i);
  if(a in tabs){book(a);return;}
  switch(a){
@@ -5790,7 +7328,8 @@ function act(a,i){
   case 'play':play(i);break;
   case 'redraw':redraw();break;
   case 'subject':g.sel=i;save();if(modal.open)return book('journal',true);break;
-  case 'auto':autoTurn();break;
+  case 'auto':if(g.stage==='place'&&urgent())return popup('今天是赴约的最后一天','<p>照课表过会错过约定。要先去看看能赴约的地点吗？</p><div class="foot">'+b('skipDate','今天先不过去','quiet')+b('close','回去看看','gold')+'</div>','compact');autoTurn();break;
+  case 'skipDate':modal.close();if(g.stage==='place'&&urgent())autoTurn();break;
   case 'toNight':g.stage='night';break;
   case 'sleep':sleep(i);break;
   case 'draft':draft(i);break;
@@ -5832,7 +7371,17 @@ document.addEventListener('keydown',e=>{
 });
 modal.addEventListener('cancel',e=>{e.preventDefault();act('close',0);});
 $('wind').innerHTML=Array.from({length:15},(_,i)=>`<i style="left:${i*7}%;animation-delay:-${i*1.9}s;animation-duration:${10+i%6*3}s"></i>`).join('');
+// 仓库里的直达链接只打开入口，选定前情前不建档。刷新仍回普通首页。
+function landOnChapter(){
+ const hash=location.hash;
+ if(mode!=='front'||!['#lesson','#teacher','#career'].includes(hash))return;
+ try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{/* 部分本机文件窗口不允许改地址。 */}
+ if(hash==='#lesson')practice();
+ else openTerm(hash==='#career'?'careerIntro':'termIntro');
+}
+window.addEventListener('hashchange',landOnChapter);
 render();
+landOnChapter();
 if(!persist)toast('此窗口无法持久保存。');
 
 </script>
