@@ -2,7 +2,7 @@
 
 # 这题不考
 
-**五分钟的去向**　·　中文叙事卡牌游戏　·　v1.0.0
+**五分钟的去向**　·　中文叙事卡牌游戏　·　v1.0.1
 
 [**▶　从一年级开始**](https://scarfqian.github.io/OffSyllabus/)　　[下载离线单文件](https://github.com/ScarfQian/OffSyllabus/releases/latest/download/OffSyllabus.html)　　[发行记录](https://github.com/ScarfQian/OffSyllabus/releases)
 
@@ -85,7 +85,7 @@
 - 电脑、手机浏览器都可以玩。音乐默认关闭。磁带剪辑使用图文时间轴，语音消息为转写。
 - 三本日记自动存在当前浏览器。建议在同一设备和浏览器继续。网页版与下载版通常不共享进度，清理站点数据也会清除日记。纪念册是可阅读的 JSON 文件，不能导回游戏。
 - 按 `J` 翻日记、`B` 看牌、`Esc` 开关菜单，数字键可以出牌或回应。手写结语可以留空。
-- 离线游玩请下载 [OffSyllabus.html](https://github.com/ScarfQian/OffSyllabus/releases/latest/download/OffSyllabus.html)，约 48 MB，保存后用浏览器打开。学校、分数、录取和岗位条件都是故事设定。
+- 离线游玩请下载 [OffSyllabus.html](https://github.com/ScarfQian/OffSyllabus/releases/latest/download/OffSyllabus.html)，约 11 MB，保存后用浏览器打开。学校、分数、录取和岗位条件都是故事设定。
 
 ## 想知道故事是怎样长出来的
 

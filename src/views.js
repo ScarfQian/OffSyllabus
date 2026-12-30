@@ -38,7 +38,7 @@ function front(){
  <div class="start">${saved?go('继续上次的生活','continue'):go('从一年级开始','journey')}
  ${saved?b('journey','重过一生','glass wide'):''}${b('new','直达高三百日','glass wide')}</div>
  <div class="sideline">${saved?'<span>'+esc(last.name)+' · '+slotLabel(last)+'</span>':''}${b('life','人生地图','link')}${Object.keys(pastChoices()).length?b('atlas','高三图鉴','link'):''}${b('saves','本机日记 '+saved+' / 3','link')}</div></main>
- <footer class="coverFoot"><span>五分钟的去向　 ·　1.0</span><span>按决定自动存档　 ·　可随时离开</span></footer>`;
+ <footer class="coverFoot"><span>五分钟的去向　 ·　1.0.1</span><span>按决定自动存档　 ·　可随时离开</span></footer>`;
 }
 function setup(){
  backdrop(9);

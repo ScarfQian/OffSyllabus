@@ -21,11 +21,13 @@ const modules=[...core,'journey','scenes','little','older','field','topics','lab
 const inline=(name,type)=>'data:'+type+';base64,'+read('../art/'+name,'base64');
 function build(offline){
  const art=(name,type)=>offline?inline(name,type):'art/'+name;
- const textures=images.map(k=>'.asset-'+k+'{background-image:url("'+art(k+'.png','image/png')+'")}').join('\n');
- const css=styles.map(k=>offline?'<style>'+read(k+'.css')+'</style>':'<link rel="stylesheet" href="src/'+k+'.css">').join('\n');
+ const textures=images.map(k=>'.asset-'+k+'{background-image:url("'+art('web/'+k+'.webp','image/webp')+'")}').join('\n');
+ // 两种入口使用相同脚本和样式。在线版在解析第一屏时并行获取封面，减少首屏串行请求。
+ const preload=offline?'':'<link rel="preload" as="image" fetchpriority="high" href="art/web/river.webp">';
+ const css=styles.map(k=>'<style>'+read(k+'.css')+'</style>').join('\n');
  const data='const chapters='+JSON.stringify(chapters).replaceAll('<','\\u003c')+';';
- const code=modules.map(k=>offline?'<script>\n'+read(k+'.js')+'\n</script>':'<script defer src="src/'+k+'.js"></script>').join('\n');
- return read('page.html').replace('/*STYLE*/',()=>css+'\n<style>'+textures+'</style>')
+ const code=modules.map(k=>'<script>\n'+read(k+'.js')+'\n</script>').join('\n');
+ return read('page.html').replace('/*STYLE*/',()=>preload+css+'\n<style>'+textures+'</style>')
   .replace('/*GAME*/',()=>'<script>'+data+'</script>\n'+code)
   .replace('ICON',()=>art('ticket.svg','image/svg+xml')).replace('SOUND',()=>art('river.m4a','audio/mp4'));
 }
@@ -40,4 +42,4 @@ if(require.main===module){
   console.log(file,check?'检查完成':'已生成',Buffer.byteLength(html),'字节');
  }
 }
-module.exports={chapters,modules,core,build};
+module.exports={chapters,modules,core,build,images};

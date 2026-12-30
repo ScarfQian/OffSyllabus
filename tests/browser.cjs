@@ -22,7 +22,9 @@ async function run(browser,mode){
  const viewport=phone?{width:mobileWidth,height:844}:{width:1440,height:864};
  const page=await browser.newPage({viewport,acceptDownloads:true,reducedMotion:'reduce'});
  const errors=[],views=new Set(),saved=new Set();
- page.setDefaultTimeout(4200);
+ page.setDefaultTimeout(8000);
+ // 跨地区首次载入静态资源时，导航和牌面点击需要不同的等待时限。
+ page.setDefaultNavigationTimeout(75000);
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url().split('/').at(-1));});
  const snap=async key=>{
