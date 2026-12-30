@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+OffSyllabus.html
+*.log
+*.local
+.env*
+.playwright/
+.serena/
